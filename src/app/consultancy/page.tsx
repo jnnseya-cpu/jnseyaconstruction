@@ -44,7 +44,7 @@ const bim = [
   ["ISO 19650 readiness for contractors", " who need to prove capability to win frameworks."],
 ];
 
-const LAND = ["land-appraisal", "site-acquisition", "planning", "grid-connections", "development-management"];
+const LAND = ["land-appraisal", "site-acquisition", "planning", "grid-connections", "hv-grid-interface-management", "development-management"];
 
 function ServiceList({ services, start, companyName }: { services: Service[]; start: number; companyName: string }) {
   return (

@@ -51,6 +51,14 @@ export const services: Service[] = [
     pagePhase: "P2",
   },
   {
+    slug: "hv-grid-interface-management",
+    company: "consultancy",
+    name: "HV and grid interface management",
+    summary: "Energisation readiness, commissioning interfaces and subcontractor governance on substation and grid-connection projects, so the civils, the HV equipment supplier and the network operator are ready on the same date.",
+    sectors: ["energy-grid", "data-centres", "commercial-mixed-use", "public-estate"],
+    pagePhase: "P2",
+  },
+  {
     slug: "development-management",
     company: "consultancy",
     name: "Development management",
