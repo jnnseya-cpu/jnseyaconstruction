@@ -112,7 +112,7 @@ export default function ConstructionPage() {
             </div>
             <div className="card" id="power-and-digital">
               <h3>Power and digital</h3>
-              <p>33kV and 132kV cable-route civils, substation and BESS civils, control buildings, and M&amp;E and HVAC packages for data centres.</p>
+              <p>33kV and 132kV cable-route civils, substation and BESS civils, control buildings, and civils and site packages for data-centre campuses.</p>
               <ServiceAnchors services={pick(powerSlugs)} companyName={company.name} />
             </div>
           </div>
