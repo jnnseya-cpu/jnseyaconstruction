@@ -1,15 +1,24 @@
 import "server-only";
+import { logEvent } from "./log";
+import { spamContentReason } from "./spam-content";
 
 /** Honeypot field name. Real people never see or fill it. */
 export const HONEYPOT = "website_url";
 
 /**
  * Spam protection without a visual puzzle (section 6, rule 2): honeypot plus
- * Cloudflare Turnstile when keys are configured.
+ * Cloudflare Turnstile when keys are configured, plus a narrow content
+ * filter for SEO pitches and look-alike domains (spam-content.ts).
  */
 export async function isSpam(form: FormData, ip?: string | null): Promise<boolean> {
   const hp = form.get(HONEYPOT);
   if (typeof hp === "string" && hp.trim() !== "") return true;
+  const rule = spamContentReason(form);
+  if (rule) {
+    // Rule name only: no personal data in logs (NF-08).
+    await logEvent("spam_blocked", { rule });
+    return true;
+  }
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return false;
   const token = form.get("cf-turnstile-response");
