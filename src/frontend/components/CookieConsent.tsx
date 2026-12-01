@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useState } from "react";
 
@@ -20,6 +21,20 @@ function readConsent(): "accepted" | "rejected" | null {
 export function setConsent(v: "accepted" | "rejected") {
   document.cookie = `${COOKIE}=${v}; Max-Age=${60 * 60 * 24 * 365}; Path=/; SameSite=Lax; Secure`;
   window.dispatchEvent(new CustomEvent("nseya-consent", { detail: v }));
+}
+
+/**
+ * Pages are reported to GA4 by path only, never with the query string: some
+ * links carry private tokens (supplier resume and sign-in links, talent pool
+ * and job alert links) that must not reach analytics.
+ */
+function GaPageViews({ id }: { id: string }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    const w = window as unknown as { gtag?: (...a: unknown[]) => void };
+    w.gtag?.("event", "page_view", { send_to: id, page_location: window.location.origin + pathname, page_referrer: "" });
+  }, [id, pathname]);
+  return null;
 }
 
 export function CookieConsent() {
@@ -46,8 +61,9 @@ export function CookieConsent() {
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} strategy="afterInteractive" />
           <Script id="ga4" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ga}',{anonymize_ip:true});`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${ga}',{anonymize_ip:true,send_page_view:false,page_location:location.origin+location.pathname,page_referrer:''});`}
           </Script>
+          <GaPageViews id={ga} />
         </>
       )}
       {consent === null && (

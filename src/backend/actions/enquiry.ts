@@ -1,9 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
-import { sendEmail, inbox, signature } from "@/backend/forms/email";
+import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
+import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
 import { addYears, nextReference, store } from "@/backend/forms/store";
 import type { FormState } from "@/shared/forms/types";
@@ -34,10 +34,6 @@ const companyName = { consultancy: "Nseya Consultancy", etablix: "ETABLIX", cons
 const companyInbox = (c: (typeof companyOptions)[number]) =>
   c === "consultancy" ? inbox.consultancy() : c === "etablix" ? inbox.etablix() : c === "construction" ? inbox.construction() : inbox.group();
 
-async function clientIp() {
-  const h = await headers();
-  return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-}
 
 export async function submitEnquiry(_prev: FormState, form: FormData): Promise<FormState> {
   const values = formToObject(form);
@@ -78,9 +74,10 @@ export async function submitEnquiry(_prev: FormState, form: FormData): Promise<F
         {
           to: d.email,
           subject: `Your enquiry is with us: ${ref}`,
-          text: `Dear ${d.name},\n\nThank you — your enquiry is with us. A named director will reply by the end of the next working day. Your reference is ${ref}.\n\nIf you need to add anything, reply to this email and keep the reference in the subject line.\n\nAbout your project:\n${d.message}${signature}`,
+          text: `${greeting(d.name)}\n\nThank you — your enquiry is with us. A named director will reply by the end of the next working day. Your reference is ${ref}.\n\nIf you need to add anything, reply to this email and keep the reference in the subject line.${signature}`,
         },
         "FM-01 acknowledgement",
+        { toVisitor: true },
       ),
       sendEmail(
         {
@@ -131,7 +128,7 @@ export async function submitContact(_prev: FormState, form: FormData): Promise<F
     await store().insert("contact", { form: "FM-05", ...d }, { ref, expiresAt: addYears(new Date(), 2) });
     await logEvent("form_submitted", { form: "FM-05", ref });
     await Promise.all([
-      sendEmail({ to: d.email, subject: `We have your message: ${ref}`, text: `Dear ${d.name},\n\nThank you for your message. Your reference number is ${ref}. We reply within one working day.${signature}` }, "FM-05 acknowledgement"),
+      sendEmail({ to: d.email, subject: `We have your message: ${ref}`, text: `${greeting(d.name)}\n\nThank you for your message. Your reference number is ${ref}. We reply within one working day.${signature}` }, "FM-05 acknowledgement", { toVisitor: true }),
       sendEmail({ to: inbox.group(), replyTo: d.email, subject: `[${ref}] General contact from ${d.name}`, text: `Reference: ${ref}\nName: ${d.name}\nEmail: ${d.email}\n\n${d.message}` }, "FM-05 owner alert"),
     ]);
     return { status: "success", ref };

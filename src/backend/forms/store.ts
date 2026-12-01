@@ -47,6 +47,10 @@ interface Store {
   update<T>(kind: RecordKind, id: string, data: T, opts?: { expiresAt?: Date | null }): Promise<void>;
   remove(kind: RecordKind, id: string): Promise<void>;
   purgeExpired(now?: Date): Promise<number>;
+  /** Finds and deletes in one step, so a one-time token cannot be used twice. */
+  consumeByRef<T>(kind: RecordKind, ref: string): Promise<StoredRecord<T> | null>;
+  /** Clears rate-limit counters (called by the daily job). */
+  purgeRateLimits(): Promise<number>;
 }
 
 /* ---------------- PostgreSQL ---------------- */
@@ -116,6 +120,14 @@ const pgStore: Store = {
     const res = await getPool().query(`DELETE FROM records WHERE expires_at IS NOT NULL AND expires_at < $1`, [now]);
     return res.rowCount ?? 0;
   },
+  async consumeByRef(kind, ref) {
+    const { rows } = await getPool().query<Row>(`DELETE FROM records WHERE kind = $1 AND ref = $2 RETURNING *`, [kind, ref]);
+    return rows[0] ? fromRow(rows[0]) : null;
+  },
+  async purgeRateLimits() {
+    const res = await getPool().query(`DELETE FROM counters WHERE key LIKE 'rl:%'`);
+    return res.rowCount ?? 0;
+  },
 };
 
 /* ---------------- JSON file (development only) ---------------- */
@@ -182,6 +194,17 @@ const fileStore: Store = {
       const before = db.records.length;
       db.records = db.records.filter((r) => !r.expiresAt || new Date(r.expiresAt) >= now);
       return before - db.records.length;
+    }, true),
+  consumeByRef: (kind, ref) =>
+    withDb((db) => {
+      const i = db.records.findIndex((r) => r.kind === kind && r.ref === ref);
+      return i < 0 ? null : (db.records.splice(i, 1)[0] as never);
+    }, true),
+  purgeRateLimits: () =>
+    withDb((db) => {
+      const keys = Object.keys(db.counters).filter((k) => k.startsWith("rl:"));
+      for (const k of keys) delete db.counters[k];
+      return keys.length;
     }, true),
 };
 

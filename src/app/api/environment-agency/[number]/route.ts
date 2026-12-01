@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp, overLimit } from "@/backend/forms/ratelimit";
 import { lookupWasteCarrier } from "@/backend/suppliers/environmentAgency";
 import { normaliseWasteCarrierNumber } from "@/shared/suppliers/tickets";
 
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
  * Environment Agency public register. 503 means "carry on: we check it later".
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ number: string }> }) {
+  if (await overLimit("lookup-ip", await clientIp())) return NextResponse.json({ error: "rate-limited" }, { status: 429 });
   const n = normaliseWasteCarrierNumber(decodeURIComponent((await params).number));
   if (!n) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const result = await lookupWasteCarrier(n.number);

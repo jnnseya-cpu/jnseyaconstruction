@@ -1,0 +1,55 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { greeting, plainLabel } from "@/backend/forms/email";
+import { LIMITS, limitKey } from "@/backend/forms/ratelimit";
+import { exportAuthorised } from "@/backend/suppliers/auth";
+
+describe("emails to addresses typed into public forms", () => {
+  it("greets real names, including accents, hyphens and apostrophes", () => {
+    expect(greeting("Justin Nseya")).toBe("Dear Justin Nseya,");
+    expect(greeting("Zoë O'Brien-Smith")).toBe("Dear Zoë O'Brien-Smith,");
+  });
+  it("drops a name that carries links or other text", () => {
+    expect(greeting("Click https://evil.example to verify")).toBe("Hello,");
+    expect(greeting("Your account is locked, call 0800 000 000")).toBe("Hello,");
+    expect(greeting("")).toBe("Hello,");
+    expect(greeting("x".repeat(61))).toBe("Hello,");
+  });
+  it("keeps a plain role and replaces anything suspicious", () => {
+    expect(plainLabel("Trainee document controller (apprenticeship)", "a role with us")).toBe("Trainee document controller (apprenticeship)");
+    expect(plainLabel("site manager, see www.evil.example", "a role with us")).toBe("a role with us");
+    expect(plainLabel("reset at evil.co", "a role with us")).toBe("a role with us");
+  });
+});
+
+describe("rate limit keys", () => {
+  it("hash the subject (no raw IP or email stored) and change with the window", () => {
+    const k = limitKey("form-ip", "203.0.113.7", 0);
+    expect(k).toMatch(/^rl:form-ip:[0-9a-f]{32}:0$/);
+    expect(k).not.toContain("203.0.113.7");
+    expect(limitKey("form-ip", "203.0.113.7", LIMITS["form-ip"].windowSec * 1000)).toMatch(/:1$/);
+  });
+  it("treat email addresses case-insensitively", () => {
+    expect(limitKey("email-to", "Victim@Example.org", 0)).toBe(limitKey("email-to", "victim@example.org", 0));
+  });
+});
+
+describe("personal-data exports", () => {
+  const saved = { ...process.env };
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+  it("are refused without EXPORT_SECRET, with a short one, or with the cron secret", () => {
+    process.env.CRON_SECRET = "c".repeat(40);
+    delete process.env.EXPORT_SECRET;
+    expect(exportAuthorised(`Bearer ${"c".repeat(40)}`)).toBe(false);
+    process.env.EXPORT_SECRET = "short";
+    expect(exportAuthorised("Bearer short")).toBe(false);
+    process.env.EXPORT_SECRET = "e".repeat(40);
+    expect(exportAuthorised(`Bearer ${"c".repeat(40)}`)).toBe(false);
+    expect(exportAuthorised(null)).toBe(false);
+  });
+  it("are allowed with the right export secret", () => {
+    process.env.EXPORT_SECRET = "e".repeat(40);
+    expect(exportAuthorised(`Bearer ${"e".repeat(40)}`)).toBe(true);
+  });
+});

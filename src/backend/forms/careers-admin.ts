@@ -1,5 +1,5 @@
 import "server-only";
-import { inbox, sendEmail, signature } from "./email";
+import { greeting, inbox, sendEmail, signature } from "./email";
 import { logEvent } from "./log";
 import { addMonths, store } from "./store";
 
@@ -45,7 +45,7 @@ export async function sendApplicationStatus(ref: string, stage: ApplicationStage
     {
       to: rec.data.email,
       subject: `Your application ${ref}: ${stage === "received" ? "received" : "update"}`,
-      text: `Dear ${rec.data.name},\n\n${stageText[stage]}\n\nRole: ${rec.data.role}\nReference: ${ref}${signature}`,
+      text: `${greeting(rec.data.name)}\n\n${stageText[stage]}\n\nRole: ${rec.data.role}\nReference: ${ref}${signature}`,
       replyTo: inbox.people() || undefined,
     },
     "FM-04 status",

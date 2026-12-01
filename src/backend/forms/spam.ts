@@ -1,5 +1,6 @@
 import "server-only";
 import { logEvent } from "./log";
+import { clientIp, overLimit } from "./ratelimit";
 import { spamContentReason } from "./spam-content";
 
 /** Honeypot field name. Real people never see or fill it. */
@@ -13,6 +14,9 @@ export const HONEYPOT = "website_url";
 export async function isSpam(form: FormData, ip?: string | null): Promise<boolean> {
   const hp = form.get(HONEYPOT);
   if (typeof hp === "string" && hp.trim() !== "") return true;
+  ip ??= await clientIp();
+  // Too many submissions from one address: treated like spam (silent "thank you").
+  if (await overLimit("form-ip", ip)) return true;
   const rule = spamContentReason(form);
   if (rule) {
     // Rule name only: no personal data in logs (NF-08).

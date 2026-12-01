@@ -1,7 +1,6 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { siteUrl } from "@/shared/cms";
@@ -15,11 +14,13 @@ import { businessTypeLabel, isRegisteredBusiness } from "@/shared/suppliers/cata
 import { checkWasteCarrier } from "@/backend/suppliers/environmentAgency";
 import { daysUntil, normaliseCompanyNumber, skipsHealthAndSafety } from "@/shared/suppliers/rules";
 import { computeOrderGates, gateSummary, normaliseWasteCarrierNumber, suspendingExpired, ticketForDocType, tickets, type TicketAnswers } from "@/shared/suppliers/tickets";
-import { inbox, sendEmail, signature } from "@/backend/forms/email";
+import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
+import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
 import { nextReference, store } from "@/backend/forms/store";
 import type { FieldErrors, FormState } from "@/shared/forms/types";
+import { removeObject } from "@/backend/forms/blob";
 import { hasUpload, takeUpload } from "@/backend/forms/uploads";
 import { consent, email, formToObject, phone, req, zodErrors } from "@/shared/forms/validate";
 
@@ -37,10 +38,6 @@ import { consent, email, formToObject, phone, req, zodErrors } from "@/shared/fo
 const DRAFT_DAYS = 30;
 const LOGIN_MINUTES = 15;
 
-async function clientIp() {
-  const h = await headers();
-  return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-}
 
 /* ---------------- Start ---------------- */
 
@@ -65,6 +62,7 @@ export async function startApplication(_prev: FormState, form: FormData): Promis
         text: `Thank you for starting your supplier application with Nseya Group Construction.\n\nYour progress is saved after each step. To continue at any time in the next ${DRAFT_DAYS} days, use this link:\n\n${siteUrl()}/suppliers/apply?resume=${token}\n\nKeep this link private: anyone with it can see and change your application.${signature}`,
       },
       "FM-03 resume link",
+      { toVisitor: true },
     );
     await logEvent("supplier_draft_started", { form: "FM-03" });
   } catch (err) {
@@ -88,6 +86,23 @@ const parseMoney = (v: unknown) => {
 };
 const money = (label: string) =>
   z.preprocess(parseMoney, z.number({ error: `Enter the ${label} limit in pounds, like 10000000` }).positive(`Enter the ${label} limit in pounds`).max(1e10));
+
+/**
+ * Files claimed during a step that is then rejected, or replaced by a new upload,
+ * have no record pointing at them, so the retention job would never delete them.
+ * Remove them here. Failures are logged, never shown to the supplier.
+ */
+async function removeUnreferenced(keep: SupplierDoc[], candidates: SupplierDoc[]) {
+  const kept = new Set(keep.map((d) => d.file.id));
+  for (const d of candidates) {
+    if (kept.has(d.file.id)) continue;
+    try {
+      await removeObject("files", d.file.id);
+    } catch (err) {
+      await logEvent("file_cleanup_failed", { context: "supplier step", error: err instanceof Error ? err.name : "unknown" });
+    }
+  }
+}
 
 function putDoc(docs: SupplierDoc[], doc: SupplierDoc) {
   return [...docs.filter((d) => d.type !== doc.type), doc];
@@ -250,7 +265,10 @@ export async function saveStep(_prev: FormState, form: FormData): Promise<FormSt
       else if (!has(docs, "constructionline-cert") && !errors.constructionlineCert) errors.constructionlineCert = "Upload your Constructionline certificate";
       else if (!doc && d?.constructionlineExpiry) docs = docs.map((x) => (x.type === "constructionline-cert" ? { ...x, expiry: d.constructionlineExpiry } : x));
     } else docs = docs.filter((x) => x.type !== "constructionline-cert");
-    if (Object.keys(errors).length || !d) return { status: "error", errors, values };
+    if (Object.keys(errors).length || !d) {
+      await removeUnreferenced(draft.documents, docs);
+      return { status: "error", errors, values };
+    }
     const ticketAnswers = await refreshWasteCheck(t.answers);
     next = {
       ...draft,
@@ -294,7 +312,10 @@ export async function saveStep(_prev: FormState, form: FormData): Promise<FormSt
       else if (!doc && ep.success) docs = docs.map((x) => (x.type === c.key ? { ...x, expiry: ep.data } : x));
       insurance[c.key] = { limit: lp.success ? lp.data : undefined, expiry: ep.success ? ep.data : undefined };
     }
-    if (Object.keys(errors).length) return { status: "error", errors, values };
+    if (Object.keys(errors).length) {
+      await removeUnreferenced(draft.documents, docs);
+      return { status: "error", errors, values };
+    }
     next = { ...draft, documents: docs, insurance };
   } else if (step === 5) {
     const skip = skipsHealthAndSafety(draft.accreditations ?? {});
@@ -315,7 +336,10 @@ export async function saveStep(_prev: FormState, form: FormData): Promise<FormSt
     if (!skip.skip && !has(docs, "hs-policy") && !errors.hsPolicy) {
       errors.hsPolicy = "Upload your health and safety policy, or go back and add a valid SSIP certificate or Constructionline Gold";
     }
-    if (Object.keys(errors).length || !p.success) return { status: "error", errors, values };
+    if (Object.keys(errors).length || !p.success) {
+      await removeUnreferenced(draft.documents, docs);
+      return { status: "error", errors, values };
+    }
     next = {
       ...draft,
       documents: docs,
@@ -333,6 +357,7 @@ export async function saveStep(_prev: FormState, form: FormData): Promise<FormSt
   }
 
   await store().update("supplier_draft", rec.id, { ...next, step: Math.min(6, step + 1) });
+  await removeUnreferenced(next.documents, draft.documents);
   redirect(`/suppliers/apply?resume=${token}`);
 }
 
@@ -397,9 +422,10 @@ export async function submitApplication(_prev: FormState, form: FormData): Promi
         {
           to: d.email,
           subject: `Supplier application received: ${ref}`,
-          text: `Dear ${d.company.contactName},\n\nThank you for applying to join the Nseya Group Construction supply chain. Your reference number is ${ref}.\n\nStatus: ${statusLabels.applied}.\n\nWhat happens next: our supply-chain coordinator checks your evidence and references, normally within 10 working days, and emails you the decision with the reason. You can see your status and keep your documents up to date at ${siteUrl()}/suppliers/account.\n\nWe never ask for bank details by email. After approval we request them through your signed-in supplier account and confirm them by phone on a number we already hold.${signature}`,
+          text: `${greeting(d.company.contactName)}\n\nThank you for applying to join the Nseya Group Construction supply chain. Your reference number is ${ref}.\n\nStatus: ${statusLabels.applied}.\n\nWhat happens next: our supply-chain coordinator checks your evidence and references, normally within 10 working days, and emails you the decision with the reason. You can see your status and keep your documents up to date at ${siteUrl()}/suppliers/account.\n\nWe never ask for bank details by email. After approval we request them through your signed-in supplier account and confirm them by phone on a number we already hold.${signature}`,
         },
         "FM-03 acknowledgement",
+        { toVisitor: true },
       ),
       sendEmail(
         {
@@ -459,6 +485,7 @@ export async function requestLogin(_prev: FormState, form: FormData): Promise<Fo
           text: `Use this link to sign in to your Nseya supplier account. It works once and expires in ${LOGIN_MINUTES} minutes.\n\n${siteUrl()}/suppliers/account/verify?token=${token}\n\nIf you did not ask for this, you can ignore this email.${signature}`,
         },
         "SC-03 sign-in link",
+        { toVisitor: true },
       );
     }
     await logEvent("supplier_login_requested", { matched: !!supplier });
@@ -471,17 +498,22 @@ export async function requestLogin(_prev: FormState, form: FormData): Promise<Fo
 /** Consumes the one-time token by POST (so email link scanners cannot use it up). */
 export async function consumeLogin(_prev: FormState, form: FormData): Promise<FormState> {
   const token = String(form.get("token") ?? "");
-  const rec = token ? await store().findByRef<{ supplierId: string; used: boolean }>("login_token", hashToken(token)) : null;
+  // Find and delete in one step: two simultaneous clicks cannot both sign in.
+  const rec = token ? await store().consumeByRef<{ supplierId: string; used: boolean }>("login_token", hashToken(token)) : null;
   if (!rec || rec.data.used || !rec.expiresAt || new Date(rec.expiresAt) < new Date()) {
     return { status: "error", message: "This sign-in link has expired or has already been used. Ask for a new link below." };
   }
-  await store().remove("login_token", rec.id);
-  await setSupplierSession(rec.data.supplierId);
+  const supplier = await store().get<SupplierRecord>("supplier", rec.data.supplierId);
+  if (!supplier) return { status: "error", message: "This sign-in link has expired or has already been used. Ask for a new link below." };
+  await setSupplierSession(supplier.id, supplier.data.sessionVersion ?? 0);
   await logEvent("supplier_signed_in", { ok: true });
   redirect("/suppliers/account");
 }
 
+/** Signs out everywhere: bumping the session version invalidates every earlier session cookie. */
 export async function signOut() {
+  const rec = await getSignedInSupplier();
+  if (rec) await store().update("supplier", rec.id, { ...rec.data, sessionVersion: (rec.data.sessionVersion ?? 0) + 1 });
   await clearSupplierSession();
   redirect("/suppliers/account");
 }

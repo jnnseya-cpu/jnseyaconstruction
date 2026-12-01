@@ -12,6 +12,10 @@ export async function loadDraft(token: string): Promise<StoredRecord<SupplierDra
 }
 
 export async function getSignedInSupplier(): Promise<StoredRecord<SupplierRecord> | null> {
-  const id = await getSupplierSession();
-  return id ? store().get<SupplierRecord>("supplier", id) : null;
+  const session = await getSupplierSession();
+  if (!session) return null;
+  const rec = await store().get<SupplierRecord>("supplier", session.id);
+  // A session issued before the last sign-out is no longer valid.
+  if (!rec || (rec.data.sessionVersion ?? 0) !== session.version) return null;
+  return rec;
 }

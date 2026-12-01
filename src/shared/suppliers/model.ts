@@ -79,6 +79,8 @@ export interface AutomaticCheck {
 export type SupplierStatus = "applied" | "approved" | "approved-conditions" | "more-info" | "not-approved";
 
 export interface SupplierRecord {
+  /** Bumped on sign-out: every session issued before it stops working (all devices). */
+  sessionVersion?: number;
   email: string;
   company: SupplierCompany;
   work: SupplierWork;

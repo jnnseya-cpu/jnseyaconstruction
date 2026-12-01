@@ -1,10 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
 import { projectTypeLabels, projectTypes, scoreDiagnostic } from "@/shared/forms/diagnostic-options";
-import { inbox, sendEmail, signature } from "@/backend/forms/email";
+import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
+import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
 import { addYears, nextReference, store } from "@/backend/forms/store";
 import type { FormState } from "@/shared/forms/types";
@@ -42,10 +42,6 @@ const diagnosticSchema = z.object({
   sourcePage: opt(200),
 });
 
-async function clientIp() {
-  const h = await headers();
-  return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-}
 
 export async function submitDiagnostic(_prev: FormState, form: FormData): Promise<FormState> {
   const values = formToObject(form);
@@ -84,11 +80,12 @@ export async function submitDiagnostic(_prev: FormState, form: FormData): Promis
         {
           to: d.email,
           subject: `We have your Site Systems Diagnostic request: ${ref}`,
-          text: `Dear ${d.name},\n\nThank you for asking ETABLIX for a Site Systems Diagnostic call. Your reference number is ${ref}.\n\nWe reply within one working day to arrange a time.${
+          text: `${greeting(d.name)}\n\nThank you for asking ETABLIX for a Site Systems Diagnostic call. Your reference number is ${ref}.\n\nWe reply within one working day to arrange a time.${
             process.env.NEXT_PUBLIC_BOOKING_URL ? `\n\nYou can also choose a time now: ${process.env.NEXT_PUBLIC_BOOKING_URL}` : ""
           }${signature}`,
         },
         "FM-02 acknowledgement",
+        { toVisitor: true },
       ),
       sendEmail(
         {

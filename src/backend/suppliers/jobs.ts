@@ -1,6 +1,6 @@
 import "server-only";
 import { siteUrl } from "@/shared/cms";
-import { inbox, sendEmail, signature } from "@/backend/forms/email";
+import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
 import { store } from "@/backend/forms/store";
 import { collectFileIds, purgeIncoming, removeObject, writeExport } from "@/backend/forms/blob";
@@ -43,7 +43,7 @@ export async function runDaily(now = new Date()) {
         {
           to: r.email,
           subject: `${doc.label} expires in ${days} day${days === 1 ? "" : "s"} (${rec.ref})`,
-          text: `Dear ${r.company.contactName},\n\nYour ${ticket ? doc.label : doc.label.toLowerCase()} on our records expires on ${doc.expiry}.\n\nPlease upload the renewed document before then: ${siteUrl()}/suppliers/account\n\n${consequence}${signature}`,
+          text: `${greeting(r.company.contactName)}\n\nYour ${ticket ? doc.label : doc.label.toLowerCase()} on our records expires on ${doc.expiry}.\n\nPlease upload the renewed document before then: ${siteUrl()}/suppliers/account\n\n${consequence}${signature}`,
         },
         `supplier reminder ${stage}`,
       );
@@ -67,7 +67,7 @@ export async function runDaily(now = new Date()) {
         {
           to: r.email,
           subject: `Action needed: expired document (${rec.ref})`,
-          text: `Dear ${r.company.contactName},\n\nA document on our records has expired, so we cannot offer you new work until it is replaced. Upload the renewed document here: ${siteUrl()}/suppliers/account${signature}`,
+          text: `${greeting(r.company.contactName)}\n\nA document on our records has expired, so we cannot offer you new work until it is replaced. Upload the renewed document here: ${siteUrl()}/suppliers/account${signature}`,
         },
         "supplier suspension notice",
       );
@@ -92,7 +92,7 @@ export async function runDaily(now = new Date()) {
         {
           to: r.email,
           subject: `Action needed: ticket expired (${rec.ref})`,
-          text: `Dear ${r.company.contactName},\n\nWe cannot offer you orders for this work until a valid ticket is on our records:\n${blockedNow.map((g) => `- ${g.label}: upload ${g.blockedBy.map((b) => b.toUnblock).join("; and ")}`).join("\n")}\n\nUpload it here: ${siteUrl()}/suppliers/account${signature}`,
+          text: `${greeting(r.company.contactName)}\n\nWe cannot offer you orders for this work until a valid ticket is on our records:\n${blockedNow.map((g) => `- ${g.label}: upload ${g.blockedBy.map((b) => b.toUnblock).join("; and ")}`).join("\n")}\n\nUpload it here: ${siteUrl()}/suppliers/account${signature}`,
         },
         "supplier gate notice",
       );
@@ -121,6 +121,7 @@ export async function runDaily(now = new Date()) {
     }
   }
   const purged = await s.purgeExpired(now);
+  await s.purgeRateLimits();
   const incomingPurged = await purgeIncoming();
   const csv = construxCsv((await supplierRecords()).map((x) => ({ ref: x.ref, data: x.data })), now);
   const file = `construx-suppliers-${now.toISOString().slice(0, 10)}.csv`;

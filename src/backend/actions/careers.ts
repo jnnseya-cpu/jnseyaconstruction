@@ -1,7 +1,6 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { headers } from "next/headers";
 import {
   applicationSchema,
   equalitySchema,
@@ -10,8 +9,9 @@ import {
   talentPoolSchema,
 } from "@/shared/forms/careers-schema";
 import { siteUrl } from "@/shared/cms";
-import { inbox, sendEmail, signature } from "@/backend/forms/email";
+import { greeting, inbox, plainLabel, sendEmail, signature } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
+import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
 import { addMonths, nextReference, store } from "@/backend/forms/store";
 import type { FormState } from "@/shared/forms/types";
@@ -24,10 +24,6 @@ import { formToObject, zodErrors } from "@/shared/forms/validate";
 
 const token = () => randomBytes(24).toString("base64url");
 
-async function clientIp() {
-  const h = await headers();
-  return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-}
 
 const spamReply: FormState = { status: "success", message: "Thank you. Your form has been received." };
 
@@ -95,9 +91,10 @@ export async function submitApplication(_prev: FormState, form: FormData): Promi
         {
           to: d.email,
           subject: `We have your application: ${ref}`,
-          text: `Dear ${d.name},\n\nThank you for applying for ${d.role}. Your reference number is ${ref}.\n\n${STAGE_TEXT}\n\nIf you need any adjustments for an interview, reply to this email and tell us.${signature}`,
+          text: `${greeting(d.name)}\n\nThank you for applying for ${plainLabel(d.role, "a role with us")}. Your reference number is ${ref}.\n\n${STAGE_TEXT}\n\nIf you need any adjustments for an interview, reply to this email and tell us.${signature}`,
         },
         "FM-04 acknowledgement",
+        { toVisitor: true },
       ),
       sendEmail(
         {
@@ -148,9 +145,10 @@ export async function submitTalentPool(_prev: FormState, form: FormData): Promis
         {
           to: d.email,
           subject: `You are in our talent pool: ${ref}`,
-          text: `Dear ${d.name},\n\nThank you for registering your interest. Your reference is ${ref}.\n\nWe will contact you when a role opens that matches what you chose. We keep your details for 12 months. To keep them for another 12 months, use this link at any time:\n${siteUrl()}/careers/talent-pool/renew?token=${renewToken}\n\nIf you do nothing, we delete your details after 12 months.${signature}`,
+          text: `${greeting(d.name)}\n\nThank you for registering your interest. Your reference is ${ref}.\n\nWe will contact you when a role opens that matches what you chose. We keep your details for 12 months. To keep them for another 12 months, use this link at any time:\n${siteUrl()}/careers/talent-pool/renew?token=${renewToken}\n\nIf you do nothing, we delete your details after 12 months.${signature}`,
         },
         "CR-09 acknowledgement",
+        { toVisitor: true },
       ),
       sendEmail(
         { to: inbox.people(), subject: `[${ref}] Talent pool registration`, text: `Reference: ${ref}\nRoutes: ${d.routes.join(", ")}\nAreas: ${d.areas.join(", ")}\nLocation: ${d.location ?? "-"}` },
@@ -191,6 +189,7 @@ export async function submitJobAlert(_prev: FormState, form: FormData): Promise<
         text: `You will get an email when we open a new role of the type you chose.\n\nTo stop these emails at any time:\n${siteUrl()}/careers/alerts/unsubscribe?token=${unsubscribeToken}${signature}`,
       },
       "CR-05 alert confirmation",
+      { toVisitor: true },
     );
     return { status: "success", message: "Done. We will email you when a matching role opens." };
   } catch (err) {

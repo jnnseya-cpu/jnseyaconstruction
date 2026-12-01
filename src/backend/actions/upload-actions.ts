@@ -1,6 +1,7 @@
 "use server";
 
 import { logEvent } from "@/backend/forms/log";
+import { clientIp, overLimit } from "@/backend/forms/ratelimit";
 import { isUploadKind } from "@/shared/forms/upload-rules";
 import { createTicket } from "@/backend/forms/uploads";
 
@@ -12,6 +13,9 @@ import { createTicket } from "@/backend/forms/uploads";
 export async function requestUpload(kind: string, name: string, size: number): Promise<{ receipt: string; url: string; contentType: string } | { error: string }> {
   if (!isUploadKind(kind) || typeof name !== "string" || typeof size !== "number" || !Number.isFinite(size)) {
     return { error: "This file cannot be uploaded" };
+  }
+  if (await overLimit("upload-ip", await clientIp())) {
+    return { error: "Too many uploads from your connection. Please try again in an hour" };
   }
   try {
     return await createTicket(kind, name, size);

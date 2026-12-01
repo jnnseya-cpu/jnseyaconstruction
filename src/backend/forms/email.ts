@@ -4,6 +4,7 @@ import path from "node:path";
 import nodemailer from "nodemailer";
 import { mailboxes } from "@/shared/content/settings";
 import { logEvent } from "./log";
+import { overLimit } from "./ratelimit";
 
 /**
  * Transactional email (section 6). SMTP through the provider configured in
@@ -41,9 +42,18 @@ async function deliver(msg: Email) {
   await fs.writeFile(path.join(dir, name), `From: ${from}\nTo: ${msg.to}\nSubject: ${msg.subject}\n${msg.replyTo ? `Reply-To: ${msg.replyTo}\n` : ""}\n${msg.text}\n`);
 }
 
-export async function sendEmail(msg: Email, context: string): Promise<boolean> {
+/**
+ * `toVisitor`: the address was typed into a public form, so it may not be the
+ * sender's own. Those emails are limited per recipient (abuse protection: stops
+ * the forms being used to send mail in our name to someone else's inbox).
+ */
+export async function sendEmail(msg: Email, context: string, opts: { toVisitor?: boolean } = {}): Promise<boolean> {
   if (!msg.to) {
     await logEvent("email_skipped", { context, reason: "no recipient configured" });
+    return false;
+  }
+  if (opts.toVisitor && (await overLimit("email-to", msg.to))) {
+    await logEvent("email_skipped", { context, reason: "recipient rate limit" });
     return false;
   }
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -75,6 +85,22 @@ export function smtpErrorDetail(err: unknown): Record<string, string | number> {
   if (typeof e.responseCode === "number") detail.responseCode = e.responseCode;
   if (e.message === "SMTP_URL not configured") detail.code = "NO_SMTP_URL";
   return detail;
+}
+
+/**
+ * Salutation for emails to an address typed into a public form. The name is used
+ * only when it looks like a name, so the form cannot be used to put links or
+ * other text into an email signed by our domain.
+ */
+export function greeting(name: string | undefined | null): string {
+  const n = (name ?? "").trim().replace(/\s+/g, " ");
+  return /^[\p{L}][\p{L}\p{M} .'’-]{0,59}$/u.test(n) ? `Dear ${n},` : "Hello,";
+}
+
+/** A short label typed by a visitor (such as a role), or the fallback when it is not plain text. */
+export function plainLabel(text: string | undefined | null, fallback: string): string {
+  const t = (text ?? "").trim().replace(/\s+/g, " ");
+  return t && t.length <= 80 && /^[\p{L}\p{N}\p{M} &(),.'’/-]+$/u.test(t) && !/www\.|https?:|\.[a-z]{2,}\b/i.test(t) ? t : fallback;
 }
 
 export const inbox = {
