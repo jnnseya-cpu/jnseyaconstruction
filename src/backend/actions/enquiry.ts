@@ -86,7 +86,7 @@ export async function submitEnquiry(_prev: FormState, form: FormData): Promise<F
         {
           to: companyInbox(d.company),
           replyTo: d.email,
-          subject: `[${ref}] New ${enquiryTypeLabels[d.enquiryType].toLowerCase()} for ${companyName[d.company]}`,
+          subject: `[${ref}] ${enquiryTypeLabels[d.enquiryType]} – ${companyName[d.company]}`,
           text: [
             `Reference: ${ref}`,
             `Company wanted: ${companyName[d.company]}`,
