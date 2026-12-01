@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBand } from "@/components/CtaBand";
-import { DocCard } from "@/components/DocCard";
-import { PageHero } from "@/components/PageHero";
-import { getPolicies } from "@/lib/cms";
+import { CtaBand } from "@/frontend/components/CtaBand";
+import { DocCard } from "@/frontend/components/DocCard";
+import { PageHero } from "@/frontend/components/PageHero";
+import { getPolicies } from "@/shared/cms";
 
 export const metadata: Metadata = {
   title: "Supplier code and policies",

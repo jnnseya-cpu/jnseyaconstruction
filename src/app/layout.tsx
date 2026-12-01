@@ -6,14 +6,14 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { CookieConsent } from "@/components/CookieConsent";
-import { Enhancements } from "@/components/Enhancements";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { StickyCta } from "@/components/StickyCta";
-import { JsonLd } from "@/components/JsonLd";
-import { organizationSchema } from "@/lib/schema";
-import { siteUrl } from "@/lib/cms";
+import { CookieConsent } from "@/frontend/components/CookieConsent";
+import { Enhancements } from "@/frontend/components/Enhancements";
+import { Footer } from "@/frontend/components/Footer";
+import { Header } from "@/frontend/components/Header";
+import { StickyCta } from "@/frontend/components/StickyCta";
+import { JsonLd } from "@/frontend/components/JsonLd";
+import { organizationSchema } from "@/shared/schema";
+import { siteUrl } from "@/shared/cms";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

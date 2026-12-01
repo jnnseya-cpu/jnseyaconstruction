@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { TokenActionForm } from "@/components/careers/TokenActionForm";
-import { PageHero } from "@/components/PageHero";
+import { TokenActionForm } from "@/frontend/components/careers/TokenActionForm";
+import { PageHero } from "@/frontend/components/PageHero";
 
 export const metadata: Metadata = { title: "Stop job alerts", robots: { index: false } };
 

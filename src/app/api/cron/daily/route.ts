@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { cronAuthorised } from "@/lib/suppliers/auth";
-import { runDaily } from "@/lib/suppliers/jobs";
+import { cronAuthorised } from "@/backend/suppliers/auth";
+import { runDaily } from "@/backend/suppliers/jobs";
 
 export const dynamic = "force-dynamic";
 

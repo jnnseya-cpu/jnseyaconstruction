@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/PageHero";
-import { ContactForm } from "@/components/forms/ContactForm";
-import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { contact, group, office } from "@/content/settings";
-import { getLegalEntity } from "@/lib/cms";
-import { enquiryTypes } from "@/lib/forms/enquiry-options";
+import { PageHero } from "@/frontend/components/PageHero";
+import { ContactForm } from "@/frontend/components/forms/ContactForm";
+import { EnquiryForm } from "@/frontend/components/forms/EnquiryForm";
+import { contact, group, office } from "@/shared/content/settings";
+import { getLegalEntity } from "@/shared/cms";
+import { enquiryTypes } from "@/shared/forms/enquiry-options";
 
 /* Copy: Phase 1 copy deck, revision 1 (25 Nov 2026), Contact. */
 

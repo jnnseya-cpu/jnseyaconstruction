@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { domains } from "@/content/settings";
+import { domains } from "@/shared/content/settings";
 
 /**
  * 301 redirects from nseyagroup.com and the group's other domains

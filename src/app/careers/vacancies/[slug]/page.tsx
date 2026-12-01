@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CareersNav } from "@/components/careers/CareersNav";
-import styles from "@/components/careers/careers.module.css";
-import { contractLabels } from "@/components/careers/schema";
-import { companyLabel } from "@/components/careers/VacancyCard";
-import { JsonLd } from "@/components/JsonLd";
-import { PageHero } from "@/components/PageHero";
-import type { Vacancy } from "@/content/types";
-import { getVacancy, routeLabels, siteUrl } from "@/lib/cms";
-import { formatDate, formatSalary } from "@/lib/format";
-import { jobPostingSchema } from "@/lib/schema";
+import { CareersNav } from "@/frontend/components/careers/CareersNav";
+import styles from "@/frontend/components/careers/careers.module.css";
+import { contractLabels } from "@/shared/forms/careers-schema";
+import { companyLabel } from "@/frontend/components/careers/VacancyCard";
+import { JsonLd } from "@/frontend/components/JsonLd";
+import { PageHero } from "@/frontend/components/PageHero";
+import type { Vacancy } from "@/shared/content/types";
+import { getVacancy, routeLabels, siteUrl } from "@/shared/cms";
+import { formatDate, formatSalary } from "@/shared/format";
+import { jobPostingSchema } from "@/shared/schema";
 
 // Rendered on request so a vacancy disappears the moment its closing date passes.
 export const dynamic = "force-dynamic";

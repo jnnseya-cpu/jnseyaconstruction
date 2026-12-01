@@ -27,14 +27,22 @@ npm run typecheck && npm run lint && npm test && npm run build
 
 ## Where things live
 
+The code is split into frontend, backend and shared, with boundaries enforced by lint: see [docs/architecture.md](docs/architecture.md).
+
+
 | What | Where |
 | --- | --- |
-| Legal-entity footer, contact details, leadership | `src/content/settings.ts` |
-| Companies, services, sectors | `src/content/companies.ts`, `services.ts`, `sectors.ts` |
-| Vacancies | `src/content/vacancies.ts` |
-| Policies and accreditations | `src/content/policies.ts` |
+| Legal-entity footer, contact details, leadership | `src/shared/content/settings.ts` |
+| Companies, services, sectors | `src/shared/content/companies.ts`, `services.ts`, `sectors.ts` |
+| Vacancies | `src/shared/content/vacancies.ts` |
+| Policies and accreditations | `src/shared/content/policies.ts` |
 | Design tokens and components CSS | `src/app/globals.css` |
-| Form engine (store, email, uploads, spam) | `src/lib/forms/` |
+| Pages and API routes (Next.js) | `src/app/` |
+| Components, client hooks, component CSS | `src/frontend/components/` |
+| Server actions the forms call | `src/backend/actions/` |
+| Form engine (store, email, uploads, spam, tokens, log) | `src/backend/forms/` |
+| Supplier jobs, sign-in, Companies House and Environment Agency checks | `src/backend/suppliers/` |
+| Content, CMS reader, types, schemas, supplier rules (used by both sides) | `src/shared/` |
 | Daily job (reminders, retention, CONSTRUX export) | `src/app/api/cron/daily` |
 
 Search the code for `TO CONFIRM` for everything that needs an answer from Justin before launch.

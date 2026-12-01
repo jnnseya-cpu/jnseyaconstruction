@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getOpenVacancies, siteUrl } from "@/lib/cms";
+import { getOpenVacancies, siteUrl } from "@/shared/cms";
 
 export const revalidate = 3600;
 

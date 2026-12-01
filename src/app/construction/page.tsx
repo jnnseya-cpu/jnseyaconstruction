@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CapabilityCard, CrossLinks, EnquirySection, ExternalLink } from "@/components/company/CompanyBlocks";
-import { CompanyDrawing } from "@/components/company/CompanyDrawing";
-import { JsonLd } from "@/components/JsonLd";
-import { Commitments, Reasons } from "@/components/company/Promises";
-import { LandToHandover } from "@/components/modules/LandToHandover";
-import { PageHero } from "@/components/PageHero";
-import { getCompany, getServices } from "@/lib/cms";
-import { serviceSchema } from "@/lib/schema";
-import { group } from "@/content/settings";
-import type { Service } from "@/content/types";
+import { CapabilityCard, CrossLinks, EnquirySection, ExternalLink } from "@/frontend/components/company/CompanyBlocks";
+import { CompanyDrawing } from "@/frontend/components/company/CompanyDrawing";
+import { JsonLd } from "@/frontend/components/JsonLd";
+import { Commitments, Reasons } from "@/frontend/components/company/Promises";
+import { LandToHandover } from "@/frontend/components/modules/LandToHandover";
+import { PageHero } from "@/frontend/components/PageHero";
+import { getCompany, getServices } from "@/shared/cms";
+import { serviceSchema } from "@/shared/schema";
+import { group } from "@/shared/content/settings";
+import type { Service } from "@/shared/content/types";
 
 /* Copy: Phase 1 copy deck, revision 1 (25 Nov 2026), Nseya Construction. */
 

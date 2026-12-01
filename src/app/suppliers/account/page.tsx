@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
-import { LoginForm, RenewalForm } from "@/components/suppliers/AccountForms";
-import { signOut } from "@/lib/forms/supplier";
-import { formatDate } from "@/lib/format";
-import { docTypeLabels, statusLabels } from "@/lib/suppliers/catalogue";
-import { activeDocs, missingDocs } from "@/lib/suppliers/checks";
-import { getSignedInSupplier } from "@/lib/suppliers/data";
-import { daysUntil } from "@/lib/suppliers/rules";
-import { allTicketStatuses, computeOrderGates, gatedWorkFor, ticketDocTypes } from "@/lib/suppliers/tickets";
+import { PageHero } from "@/frontend/components/PageHero";
+import { LoginForm, RenewalForm } from "@/frontend/components/suppliers/AccountForms";
+import { signOut } from "@/backend/actions/supplier";
+import { formatDate } from "@/shared/format";
+import { docTypeLabels, statusLabels } from "@/shared/suppliers/catalogue";
+import { activeDocs, missingDocs } from "@/shared/suppliers/checks";
+import { getSignedInSupplier } from "@/backend/suppliers/data";
+import { daysUntil } from "@/shared/suppliers/rules";
+import { allTicketStatuses, computeOrderGates, gatedWorkFor, ticketDocTypes } from "@/shared/suppliers/tickets";
 
 export const metadata: Metadata = {
   title: "Supplier account",

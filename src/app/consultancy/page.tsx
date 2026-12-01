@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CapabilityCard, CrossLinks, EnquirySection, SectorsServed } from "@/components/company/CompanyBlocks";
-import { CompanyDrawing } from "@/components/company/CompanyDrawing";
-import { JsonLd } from "@/components/JsonLd";
-import { Commitments, Reasons } from "@/components/company/Promises";
-import { homeownerServices } from "@/content/homeowners";
-import { InformationCycle } from "@/components/modules/InformationCycle";
-import { LandToHandover } from "@/components/modules/LandToHandover";
-import type { Service } from "@/content/types";
-import { PageHero } from "@/components/PageHero";
-import { getCompany, getServices } from "@/lib/cms";
-import { serviceSchema } from "@/lib/schema";
+import { CapabilityCard, CrossLinks, EnquirySection, SectorsServed } from "@/frontend/components/company/CompanyBlocks";
+import { CompanyDrawing } from "@/frontend/components/company/CompanyDrawing";
+import { JsonLd } from "@/frontend/components/JsonLd";
+import { Commitments, Reasons } from "@/frontend/components/company/Promises";
+import { homeownerServices } from "@/shared/content/homeowners";
+import { InformationCycle } from "@/frontend/components/modules/InformationCycle";
+import { LandToHandover } from "@/frontend/components/modules/LandToHandover";
+import type { Service } from "@/shared/content/types";
+import { PageHero } from "@/frontend/components/PageHero";
+import { getCompany, getServices } from "@/shared/cms";
+import { serviceSchema } from "@/shared/schema";
 
 /* Copy: Phase 1 copy deck, revision 1 (25 Nov 2026), Nseya Consultancy. */
 

@@ -34,7 +34,7 @@ EMAIL_FROM=Nseya Group Construction <contact@nseyagroup.com>
   `SELECT created_at, data FROM records WHERE kind = 'event_log' ORDER BY created_at DESC LIMIT 5;`
   `EAUTH` / `535` means the login was refused (usually encoding); `ETIMEDOUT` / `ECONNECTION` means the server could not be reached.
 
-Where the site sends each form (defaults in `src/content/settings.ts`, overridable in Vercel with `INBOX_*`):
+Where the site sends each form (defaults in `src/shared/content/settings.ts`, overridable in Vercel with `INBOX_*`):
 
 | Form | Address | Arrives in |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/cms";
+import { siteUrl } from "@/shared/cms";
 
 export default function robots(): MetadataRoute.Robots {
   // Staging and preview builds must not be indexed.

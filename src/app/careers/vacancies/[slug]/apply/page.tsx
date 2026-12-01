@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ApplicationForm } from "@/components/forms/ApplicationForm";
-import { PageHero } from "@/components/PageHero";
-import { getVacancy } from "@/lib/cms";
-import { formatDate } from "@/lib/format";
+import { ApplicationForm } from "@/frontend/components/forms/ApplicationForm";
+import { PageHero } from "@/frontend/components/PageHero";
+import { getVacancy } from "@/shared/cms";
+import { formatDate } from "@/shared/format";
 
 export const dynamic = "force-dynamic";
 

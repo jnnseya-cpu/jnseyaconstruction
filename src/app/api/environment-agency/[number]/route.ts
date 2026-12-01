@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { lookupWasteCarrier } from "@/lib/suppliers/environmentAgency";
-import { normaliseWasteCarrierNumber } from "@/lib/suppliers/tickets";
+import { lookupWasteCarrier } from "@/backend/suppliers/environmentAgency";
+import { normaliseWasteCarrierNumber } from "@/shared/suppliers/tickets";
 
 export const dynamic = "force-dynamic";
 

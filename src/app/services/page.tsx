@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { CtaBand } from "@/components/CtaBand";
-import { ServicesFilter } from "@/components/modules/ServicesFilter";
-import { ServicesMatrix } from "@/components/modules/ServicesMatrix";
-import { PageHero } from "@/components/PageHero";
-import { getCompanies, getSectors, getServices } from "@/lib/cms";
+import { CtaBand } from "@/frontend/components/CtaBand";
+import { ServicesFilter } from "@/frontend/components/modules/ServicesFilter";
+import { ServicesMatrix } from "@/frontend/components/modules/ServicesMatrix";
+import { PageHero } from "@/frontend/components/PageHero";
+import { getCompanies, getSectors, getServices } from "@/shared/cms";
 
 export const metadata: Metadata = {
   title: "All services across the group",

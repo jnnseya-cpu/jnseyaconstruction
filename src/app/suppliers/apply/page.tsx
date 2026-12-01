@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
-import { StartApplication, SupplierWizard } from "@/components/forms/SupplierApplication";
-import { loadDraft } from "@/lib/suppliers/data";
-import { gbp, minimums } from "@/lib/suppliers/minimums";
+import { PageHero } from "@/frontend/components/PageHero";
+import { StartApplication, SupplierWizard } from "@/frontend/components/forms/SupplierApplication";
+import { loadDraft } from "@/backend/suppliers/data";
+import { gbp, minimums } from "@/shared/suppliers/minimums";
 
 export const metadata: Metadata = {
   title: "Apply to join our supply chain",

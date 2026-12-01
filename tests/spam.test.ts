@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spamContentReason } from "@/lib/forms/spam-content";
+import { spamContentReason } from "@/backend/forms/spam-content";
 
 const form = (fields: Record<string, string>) => {
   const f = new FormData();

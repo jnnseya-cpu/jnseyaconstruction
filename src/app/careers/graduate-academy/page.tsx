@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CareersNav } from "@/components/careers/CareersNav";
-import { CtaBand } from "@/components/CtaBand";
-import { JsonLd } from "@/components/JsonLd";
-import { GraduateJourney } from "@/components/modules/GraduateJourney";
-import { PageHero } from "@/components/PageHero";
-import type { Faq } from "@/content/types";
-import { faqSchema } from "@/lib/schema";
+import { CareersNav } from "@/frontend/components/careers/CareersNav";
+import { CtaBand } from "@/frontend/components/CtaBand";
+import { JsonLd } from "@/frontend/components/JsonLd";
+import { GraduateJourney } from "@/frontend/components/modules/GraduateJourney";
+import { PageHero } from "@/frontend/components/PageHero";
+import type { Faq } from "@/shared/content/types";
+import { faqSchema } from "@/shared/schema";
 
 export const metadata: Metadata = {
   title: "Nseya Graduate Academy",

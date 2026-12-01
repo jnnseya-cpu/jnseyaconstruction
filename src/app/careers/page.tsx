@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CareersNav } from "@/components/careers/CareersNav";
-import styles from "@/components/careers/careers.module.css";
-import { VacancyCard } from "@/components/careers/VacancyCard";
-import { CtaBand } from "@/components/CtaBand";
-import { PageHero } from "@/components/PageHero";
-import { getOpenVacancies, showDrafts } from "@/lib/cms";
+import { CareersNav } from "@/frontend/components/careers/CareersNav";
+import styles from "@/frontend/components/careers/careers.module.css";
+import { VacancyCard } from "@/frontend/components/careers/VacancyCard";
+import { CtaBand } from "@/frontend/components/CtaBand";
+import { PageHero } from "@/frontend/components/PageHero";
+import { getOpenVacancies, showDrafts } from "@/shared/cms";
 
 export const revalidate = 3600; // vacancy count and closing dates refresh hourly
 

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { usesS3, writeObject } from "@/lib/forms/blob";
-import { contentTypeFor } from "@/lib/forms/upload-rules";
-import { decodeTicket } from "@/lib/forms/uploads";
+import { usesS3, writeObject } from "@/backend/forms/blob";
+import { contentTypeFor } from "@/shared/forms/upload-rules";
+import { decodeTicket } from "@/backend/forms/uploads";
 
 /**
  * Development stand-in for the signed S3 PUT: accepts the file body for a

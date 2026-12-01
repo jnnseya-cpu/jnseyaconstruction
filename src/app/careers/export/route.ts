@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { applicationsCsv } from "@/lib/forms/careers-admin";
+import { applicationsCsv } from "@/backend/forms/careers-admin";
 
 export const dynamic = "force-dynamic";
 

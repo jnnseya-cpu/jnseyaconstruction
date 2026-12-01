@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBand } from "@/components/CtaBand";
-import { PageHero } from "@/components/PageHero";
-import { group } from "@/content/settings";
-import { gbp, minimums } from "@/lib/suppliers/minimums";
+import { CtaBand } from "@/frontend/components/CtaBand";
+import { PageHero } from "@/frontend/components/PageHero";
+import { group } from "@/shared/content/settings";
+import { gbp, minimums } from "@/shared/suppliers/minimums";
 
 /* Copy: Phase 1 copy deck, revision 1 (25 Nov 2026), Suppliers and subcontractors. */
 

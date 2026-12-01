@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
-import { VerifyForm } from "@/components/suppliers/AccountForms";
+import { PageHero } from "@/frontend/components/PageHero";
+import { VerifyForm } from "@/frontend/components/suppliers/AccountForms";
 
 export const metadata: Metadata = { title: "Sign in to your supplier account", description: "Confirm your one-time sign-in link.", robots: { index: false } };
 

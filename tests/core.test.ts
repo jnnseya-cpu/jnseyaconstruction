@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { closingInstant, getAccreditations, getLegalEntity, isVacancyOpen } from "@/lib/cms";
-import { formatSalary } from "@/lib/format";
-import { companyOptions } from "@/lib/forms/enquiry-options";
-import { services } from "@/content/services";
-import { sectors } from "@/content/sectors";
-import type { Vacancy } from "@/content/types";
+import { closingInstant, getAccreditations, getLegalEntity, isVacancyOpen } from "@/shared/cms";
+import { formatSalary } from "@/shared/format";
+import { companyOptions } from "@/shared/forms/enquiry-options";
+import { services } from "@/shared/content/services";
+import { sectors } from "@/shared/content/sectors";
+import type { Vacancy } from "@/shared/content/types";
 
 describe("legal entity", () => {
   it("defaults to JNN Global Ltd with company number and ICO", () => {
@@ -65,7 +65,7 @@ describe("format", () => {
 
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
-import { contact, domains } from "@/content/settings";
+import { contact, domains } from "@/shared/content/settings";
 
 describe("live domain", () => {
   it("is www.nseyagroup.com with contact@ as the main email", () => {

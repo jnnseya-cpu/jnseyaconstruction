@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage } from "@/components/LegalPage";
+import { LegalPage } from "@/frontend/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Accessibility statement",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ReopenCookieChoices } from "@/components/CookieConsent";
-import { LegalPage } from "@/components/LegalPage";
+import { ReopenCookieChoices } from "@/frontend/components/CookieConsent";
+import { LegalPage } from "@/frontend/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Cookies",

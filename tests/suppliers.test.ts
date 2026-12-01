@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkMinimums, minimums } from "@/lib/suppliers/minimums";
-import { csvField, daysUntil, expiredDocs, normaliseCompanyNumber, reminderKey, remindersDue, skipsHealthAndSafety, toCsv } from "@/lib/suppliers/rules";
+import { checkMinimums, minimums } from "@/shared/suppliers/minimums";
+import { csvField, daysUntil, expiredDocs, normaliseCompanyNumber, reminderKey, remindersDue, skipsHealthAndSafety, toCsv } from "@/shared/suppliers/rules";
 
 const now = new Date("2027-03-01T09:00:00Z");
 const plus = (days: number) => new Date(now.getTime() + days * 86400_000).toISOString().slice(0, 10);
@@ -101,7 +101,7 @@ describe("CSV export", () => {
   });
 });
 
-import { businessTypeLabel, isRegisteredBusiness } from "@/lib/suppliers/catalogue";
+import { businessTypeLabel, isRegisteredBusiness } from "@/shared/suppliers/catalogue";
 
 describe("business types", () => {
   it("asks for a company number only from companies and LLPs", () => {
@@ -116,13 +116,13 @@ describe("business types", () => {
   });
 });
 
-import { automaticChecks } from "@/lib/suppliers/checks";
-import { construxCsv, construxHeaders } from "@/lib/suppliers/export";
-import { parseRegisterResponse } from "@/lib/suppliers/environmentAgency";
-import type { SupplierRecord } from "@/lib/suppliers/model";
+import { automaticChecks } from "@/shared/suppliers/checks";
+import { construxCsv, construxHeaders } from "@/backend/suppliers/export";
+import { parseRegisterResponse } from "@/backend/suppliers/environmentAgency";
+import type { SupplierRecord } from "@/shared/suppliers/model";
 import {
   computeOrderGates, gatedWorkFor, newlyBlocked, normaliseWasteCarrierNumber, requiredTickets, suspendingExpired, ticketStatus,
-} from "@/lib/suppliers/tickets";
+} from "@/shared/suppliers/tickets";
 
 const work = (over: Partial<{ categories: string[]; trades: string[]; capabilities: string[] }> = {}) => ({ categories: ["trade"], trades: ["Groundworks"], capabilities: [], ...over });
 const file = { id: "f", name: "x.pdf", size: 10, type: "application/pdf", scan: "clean" } as unknown as SupplierRecord["documents"][number]["file"];

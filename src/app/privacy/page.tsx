@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage } from "@/components/LegalPage";
-import { contact } from "@/content/settings";
-import { getLegalEntity } from "@/lib/cms";
+import { LegalPage } from "@/frontend/components/LegalPage";
+import { contact } from "@/shared/content/settings";
+import { getLegalEntity } from "@/shared/cms";
 
 export const metadata: Metadata = {
   title: "Privacy notice",

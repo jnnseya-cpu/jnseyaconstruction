@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { lookupCompany } from "@/lib/suppliers/companiesHouse";
-import { normaliseCompanyNumber } from "@/lib/suppliers/rules";
+import { lookupCompany } from "@/backend/suppliers/companiesHouse";
+import { normaliseCompanyNumber } from "@/shared/suppliers/rules";
 
 export const dynamic = "force-dynamic";
 

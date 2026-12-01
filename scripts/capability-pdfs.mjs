@@ -6,7 +6,7 @@
  * Run: npm run pdfs
  * Copy is honest by design: no trading history, turnover, staff numbers or
  * completed projects. Edit the COMPANIES object, re-run, and commit the PDFs.
- * Keep the legal-entity text in step with src/content/settings.ts.
+ * Keep the legal-entity text in step with src/shared/content/settings.ts.
  */
 import { readFileSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";

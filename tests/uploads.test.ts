@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { collectFileIds } from "@/lib/forms/blob";
-import { checkUpload, contentTypeFor } from "@/lib/forms/upload-rules";
-import { decodeTicket, encodeTicket, signatureMatches } from "@/lib/forms/uploads";
+import { collectFileIds } from "@/backend/forms/blob";
+import { checkUpload, contentTypeFor } from "@/shared/forms/upload-rules";
+import { decodeTicket, encodeTicket, signatureMatches } from "@/backend/forms/uploads";
 
 const ticket = { id: "0b6f3c1e-8a7d-4f0e-9a51-2c3d4e5f6a7b.pdf", kind: "cv" as const, name: "cv.pdf", size: 1000, exp: Date.now() + 60_000 };
 

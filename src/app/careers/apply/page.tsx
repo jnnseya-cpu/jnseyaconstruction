@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { ApplicationForm } from "@/components/forms/ApplicationForm";
-import { PageHero } from "@/components/PageHero";
+import { ApplicationForm } from "@/frontend/components/forms/ApplicationForm";
+import { PageHero } from "@/frontend/components/PageHero";
 
 export const metadata: Metadata = {
   title: "Apply to Nseya Group Construction",

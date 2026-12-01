@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
-import { ForgetSavedApplication } from "@/components/forms/SupplierApplication";
+import { PageHero } from "@/frontend/components/PageHero";
+import { ForgetSavedApplication } from "@/frontend/components/forms/SupplierApplication";
 
 export const metadata: Metadata = { title: "Application received", description: "Your supplier application has been received.", robots: { index: false } };
 

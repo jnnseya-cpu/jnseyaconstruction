@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CareersNav } from "@/components/careers/CareersNav";
-import { companyFilterOptions, contractLabels, routeOptions } from "@/components/careers/schema";
-import { VacancyCard } from "@/components/careers/VacancyCard";
-import { JobAlertForm } from "@/components/forms/JobAlertForm";
-import { PageHero } from "@/components/PageHero";
-import { getOpenVacancies } from "@/lib/cms";
+import { CareersNav } from "@/frontend/components/careers/CareersNav";
+import { companyFilterOptions, contractLabels, routeOptions } from "@/shared/forms/careers-schema";
+import { VacancyCard } from "@/frontend/components/careers/VacancyCard";
+import { JobAlertForm } from "@/frontend/components/forms/JobAlertForm";
+import { PageHero } from "@/frontend/components/PageHero";
+import { getOpenVacancies } from "@/shared/cms";
 
 export const metadata: Metadata = {
   title: "Vacancies",

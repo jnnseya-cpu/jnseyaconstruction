@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CareersNav } from "@/components/careers/CareersNav";
-import styles from "@/components/careers/careers.module.css";
-import { PageHero } from "@/components/PageHero";
+import { CareersNav } from "@/frontend/components/careers/CareersNav";
+import styles from "@/frontend/components/careers/careers.module.css";
+import { PageHero } from "@/frontend/components/PageHero";
 
 export const metadata: Metadata = {
   title: "Inclusion and support",

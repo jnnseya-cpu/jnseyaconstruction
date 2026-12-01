@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { CapabilityCard, CrossLinks, ExternalLink, SectorsServed } from "@/components/company/CompanyBlocks";
-import { CompanyDrawing } from "@/components/company/CompanyDrawing";
-import { Commitments, Reasons } from "@/components/company/Promises";
-import { DiagnosticForm } from "@/components/forms/DiagnosticForm";
-import { JsonLd } from "@/components/JsonLd";
-import { LifecycleTimeline } from "@/components/modules/LifecycleTimeline";
-import { PageHero } from "@/components/PageHero";
-import { getCompany, getServices } from "@/lib/cms";
-import { serviceSchema } from "@/lib/schema";
+import { CapabilityCard, CrossLinks, ExternalLink, SectorsServed } from "@/frontend/components/company/CompanyBlocks";
+import { CompanyDrawing } from "@/frontend/components/company/CompanyDrawing";
+import { Commitments, Reasons } from "@/frontend/components/company/Promises";
+import { DiagnosticForm } from "@/frontend/components/forms/DiagnosticForm";
+import { JsonLd } from "@/frontend/components/JsonLd";
+import { LifecycleTimeline } from "@/frontend/components/modules/LifecycleTimeline";
+import { PageHero } from "@/frontend/components/PageHero";
+import { getCompany, getServices } from "@/shared/cms";
+import { serviceSchema } from "@/shared/schema";
 import { etablixContent as c } from "./content";
 
 /* Hero copy: Phase 1 copy deck, revision 1 (25 Nov 2026), ETABLIX. */

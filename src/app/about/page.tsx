@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import styles from "@/components/home/about.module.css";
-import { legalEntityName, structureCompanies } from "@/components/home/structureData";
-import { GroupStructure } from "@/components/modules/GroupStructure";
-import { CtaBand } from "@/components/CtaBand";
-import { PageHero } from "@/components/PageHero";
-import { group, leadership } from "@/content/settings";
-import { getCompanies, getLegalEntity } from "@/lib/cms";
+import styles from "@/frontend/components/home/about.module.css";
+import { legalEntityName, structureCompanies } from "@/frontend/components/home/structureData";
+import { GroupStructure } from "@/frontend/components/modules/GroupStructure";
+import { CtaBand } from "@/frontend/components/CtaBand";
+import { PageHero } from "@/frontend/components/PageHero";
+import { group, leadership } from "@/shared/content/settings";
+import { getCompanies, getLegalEntity } from "@/shared/cms";
 
 /* Copy: Phase 1 copy deck, revision 1 (25 Nov 2026), About the group. */
 

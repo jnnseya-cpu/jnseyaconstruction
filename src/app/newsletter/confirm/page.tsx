@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { confirmSubscription } from "@/lib/forms/newsletter";
+import { confirmSubscription } from "@/backend/actions/newsletter";
 
 export const metadata: Metadata = { title: "Confirm subscription", robots: { index: false } };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { CareersNav } from "@/components/careers/CareersNav";
-import { TalentPoolForm } from "@/components/forms/TalentPoolForm";
-import { PageHero } from "@/components/PageHero";
+import { CareersNav } from "@/frontend/components/careers/CareersNav";
+import { TalentPoolForm } from "@/frontend/components/forms/TalentPoolForm";
+import { PageHero } from "@/frontend/components/PageHero";
 
 export const metadata: Metadata = {
   title: "Join our talent pool",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { applicationSchema } from "@/components/careers/schema";
-import type { Vacancy } from "@/content/types";
-import { closingInstant, isVacancyOpen } from "@/lib/cms";
+import { applicationSchema } from "@/shared/forms/careers-schema";
+import type { Vacancy } from "@/shared/content/types";
+import { closingInstant, isVacancyOpen } from "@/shared/cms";
 
 const base = (over: Partial<Vacancy>): Vacancy => ({
   slug: "x", title: "X", company: "group", employer: "JNN Global Ltd", route: "graduate", location: "Birmingham",

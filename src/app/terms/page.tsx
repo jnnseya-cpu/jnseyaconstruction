@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage } from "@/components/LegalPage";
-import { getLegalEntity } from "@/lib/cms";
+import { LegalPage } from "@/frontend/components/LegalPage";
+import { getLegalEntity } from "@/shared/cms";
 
 export const metadata: Metadata = {
   title: "Terms of use",

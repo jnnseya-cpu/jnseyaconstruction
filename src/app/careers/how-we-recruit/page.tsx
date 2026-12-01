@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CareersNav } from "@/components/careers/CareersNav";
-import { CtaBand } from "@/components/CtaBand";
-import { PageHero } from "@/components/PageHero";
+import { CareersNav } from "@/frontend/components/careers/CareersNav";
+import { CtaBand } from "@/frontend/components/CtaBand";
+import { PageHero } from "@/frontend/components/PageHero";
 
 export const metadata: Metadata = {
   title: "How we recruit",

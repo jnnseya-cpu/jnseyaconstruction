@@ -1,7 +1,7 @@
 import net from "node:net";
 import nodemailer from "nodemailer";
 import { describe, expect, it } from "vitest";
-import { smtpErrorDetail } from "@/lib/forms/email";
+import { smtpErrorDetail } from "@/backend/forms/email";
 
 /** A fake SMTP server that refuses every login, like a wrong password. */
 function refusingServer(): Promise<{ port: number; close: () => void }> {

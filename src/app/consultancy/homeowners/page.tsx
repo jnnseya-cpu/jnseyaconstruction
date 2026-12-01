@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBand } from "@/components/CtaBand";
-import { JsonLd } from "@/components/JsonLd";
-import { PageHero } from "@/components/PageHero";
-import { homeownerArea, homeownerEnquiryHref, homeownerPromises, homeownerServices } from "@/content/homeowners";
-import { faqSchema, serviceSchema } from "@/lib/schema";
+import { CtaBand } from "@/frontend/components/CtaBand";
+import { JsonLd } from "@/frontend/components/JsonLd";
+import { PageHero } from "@/frontend/components/PageHero";
+import { homeownerArea, homeownerEnquiryHref, homeownerPromises, homeownerServices } from "@/shared/content/homeowners";
+import { faqSchema, serviceSchema } from "@/shared/schema";
 import styles from "./homeowners.module.css";
 
-/* HO-01 (spec 5c). Copy follows section 7b; prices TO CONFIRM in src/content/homeowners.ts. */
+/* HO-01 (spec 5c). Copy follows section 7b; prices TO CONFIRM in src/shared/content/homeowners.ts. */
 
 export const metadata: Metadata = {
   title: { absolute: "Home extension advice, Birmingham | Nseya Consultancy" },
