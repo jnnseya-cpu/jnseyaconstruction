@@ -1,0 +1,42 @@
+name: Security
+
+# Runs on every push and pull request, and weekly so new advisories against
+# existing code are caught even when nobody is changing it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    name: Dependency vulnerabilities
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: No high or critical advisories in anything that ships
+        run: npm audit --omit=dev --audit-level=high
+      - name: No critical advisories in build tools
+        run: npm audit --audit-level=critical
+
+  code:
+    name: Static analysis (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install semgrep==1.*
+      - name: Scan for injection, XSS, secrets and unsafe patterns
+        run: semgrep scan --config p/typescript --config p/react --config p/nextjs --config p/secrets --config p/github-actions --error --metrics=off --exclude scripts --exclude tests

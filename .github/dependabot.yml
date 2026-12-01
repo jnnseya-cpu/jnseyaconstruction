@@ -1,0 +1,29 @@
+# Weekly pull requests for dependency updates. Security fixes are raised as soon
+# as an advisory is published (turn on "Dependabot security updates" in the
+# repository settings). CI and the Security workflow test every pull request;
+# nothing is merged without review, because merging to main deploys the live site.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/London
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Next.js and React majors need a planned upgrade, not an automatic PR.
+      - dependency-name: next
+        update-types: [version-update:semver-major]
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

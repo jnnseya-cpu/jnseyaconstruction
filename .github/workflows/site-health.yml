@@ -1,0 +1,50 @@
+name: Site health
+
+# Checks the live site every 6 hours. When something is wrong it opens one
+# GitHub issue labelled "site-health" (or comments on the open one), and closes
+# it automatically once the site is healthy again.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check https://www.nseyagroup.com
+        id: health
+        continue-on-error: true
+        run: node scripts/health-check.mjs https://www.nseyagroup.com health-report.md
+      - name: Open, update or close the site-health issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OUTCOME: ${{ steps.health.outcome }}
+        run: |
+          gh label create site-health --repo "$REPO" --color B60205 --description "Opened by the scheduled site health check" --force >/dev/null
+          open=$(gh issue list --repo "$REPO" --label site-health --state open --json number --jq '.[0].number')
+          if [ "$OUTCOME" = "failure" ]; then
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --repo "$REPO" --body-file health-report.md
+            else
+              gh issue create --repo "$REPO" --label site-health --title "Live site health check failed" --body-file health-report.md
+            fi
+            exit 1
+          elif [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$REPO" --body-file health-report.md
+            gh issue close "$open" --repo "$REPO" --reason completed
+          fi
