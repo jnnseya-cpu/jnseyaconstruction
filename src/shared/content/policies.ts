@@ -8,7 +8,7 @@ import type { Accreditation, PolicyDocument } from "./types";
 export const policies: PolicyDocument[] = [
   { slug: "supplier-code", title: "Supplier code of conduct", company: "group", version: "", approvedDate: "", reviewDate: "", status: "in-preparation" },
   { slug: "modern-slavery", title: "Modern slavery statement", company: "group", version: "", approvedDate: "", reviewDate: "", status: "in-preparation" },
-  { slug: "health-and-safety", title: "Health and safety policy", company: "group", version: "", approvedDate: "", reviewDate: "", status: "in-preparation" },
+  { slug: "health-and-safety", title: "Health and safety (Zero Harm) policy", company: "group", version: "", approvedDate: "", reviewDate: "", status: "in-preparation" },
   { slug: "anti-bribery", title: "Anti-bribery and corruption policy", company: "group", version: "", approvedDate: "", reviewDate: "", status: "in-preparation" },
   { slug: "fair-payment", title: "Fair payment charter (30-day terms)", company: "group", version: "", approvedDate: "", reviewDate: "", status: "in-preparation" },
   { slug: "environmental", title: "Environmental policy", company: "group", version: "", approvedDate: "", reviewDate: "", status: "in-preparation" },

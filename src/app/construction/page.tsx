@@ -27,7 +27,7 @@ const onTrack = [
   { title: "One interface matrix.", text: "Who supplies, installs, tests and certifies every item, agreed before work starts." },
   { title: "Weekly truth.", text: "Progress, cost, risks and open questions, in writing, every week." },
   { title: "Back-to-back contracts.", text: "Our subcontractors carry the same obligations we carry to you." },
-  { title: "Safety without exceptions.", text: "CDM 2015 duties, permits, inspection and test plans, signed off by our managers." },
+  { title: "Zero Harm, without exceptions.", text: "Our group-wide Zero Harm policy in practice: CDM 2015 duties, permits, inspection and test plans, signed off by our managers." },
 ];
 
 const bim = [

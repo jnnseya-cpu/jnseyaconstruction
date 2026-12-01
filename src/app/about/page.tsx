@@ -18,6 +18,10 @@ export const metadata: Metadata = {
 };
 
 const values = [
+  {
+    title: "Zero Harm.",
+    text: "Everyone who works on, visits or lives next to our sites goes home unharmed. One policy across Nseya Consultancy, ETABLIX and Nseya Construction, and for every subcontractor we appoint.",
+  },
   { title: "Certainty.", text: "We promise what we can measure, and we measure what we promise." },
   { title: "Openness.", text: "You see the same numbers we see, every week." },
   {

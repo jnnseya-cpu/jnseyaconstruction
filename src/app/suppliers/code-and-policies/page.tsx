@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const expectations = [
   { id: "supplier-code", title: "Supplier code of conduct", text: "How we expect every supplier to behave: honestly, safely, lawfully, and with respect for workers, neighbours and the environment. Breaches are investigated and can end the relationship." },
   { id: "modern-slavery", title: "Modern slavery", text: "No forced, bonded or child labour. No recruitment fees charged to workers. You check your own supply chain and tell us straight away if you find a problem. This follows the Modern Slavery Act 2015." },
-  { id: "health-and-safety", title: "Health and safety", text: "Work to CDM 2015 and our site rules: risk assessments and method statements before work starts, competent and carded operatives, and every incident and near miss reported the same day." },
+  { id: "health-and-safety", title: "Health and safety", text: "Work to our Zero Harm policy, CDM 2015 and our site rules: risk assessments and method statements before work starts, competent and carded operatives, and every incident and near miss reported the same day." },
   { id: "anti-bribery", title: "Anti-bribery", text: "No bribes, kickbacks or facilitation payments, and gifts or hospitality recorded. You have procedures to prevent bribery, as the Bribery Act 2010 requires." },
   { id: "fair-payment", title: "Fair payment", text: "We pay valid applications within 30 days. We expect you to pay your own suppliers and operatives promptly, and never to hold back money unfairly." },
   { id: "environmental", title: "Environmental", text: "Manage waste under your duty of care, prevent pollution, and help us cut carbon on site: lower-carbon plant and fuel where practical, and accurate records of waste and energy." },
