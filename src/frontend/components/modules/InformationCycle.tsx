@@ -99,7 +99,7 @@ export function InformationCycle() {
         <span>Illustrative</span>
       </figcaption>
       <div className={styles.desc}>
-        <h4>The cycle in words</h4>
+        <h3>The cycle in words</h3>
         <ol>
           <li>Assessment and need: the client sets out what information it needs and when.</li>
           <li>Invitation to tender: the requirements go out with the tender.</li>

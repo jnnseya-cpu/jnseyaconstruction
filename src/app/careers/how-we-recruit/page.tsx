@@ -32,6 +32,7 @@ export default function HowWeRecruitPage() {
       <section className="section">
         <div className="container grid">
           <div className="span-7">
+            <h2 className="visually-hidden">The four steps</h2>
             <ol className="steps">
               {steps.map((s) => (
                 <li key={s.title}>

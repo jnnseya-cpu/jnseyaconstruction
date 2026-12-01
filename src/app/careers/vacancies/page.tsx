@@ -68,9 +68,12 @@ export default async function VacanciesPage({ searchParams }: { searchParams: Pr
           </p>
 
           {list.length > 0 ? (
+            <>
+            <h2 className="visually-hidden">Open vacancies</h2>
             <div className="cards cards--2">
               {list.map((v) => <VacancyCard key={v.slug} v={v} />)}
             </div>
+            </>
           ) : (
             <div className="notice">
               <h2 style={{ fontSize: "1.25rem" }}>{filtered ? "No vacancies match these filters" : "No vacancies are open right now"}</h2>

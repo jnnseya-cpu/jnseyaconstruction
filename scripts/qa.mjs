@@ -68,7 +68,9 @@ for (const p of all) {
       const result = await page.evaluate(async () =>
         axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] } }),
       );
-      for (const v of result.violations.filter((v) => ["serious", "critical"].includes(v.impact)))
+      // Serious and critical issues, plus heading structure (moderate in axe, but screen readers navigate by it).
+      const HEADINGS = ["heading-order", "page-has-heading-one", "empty-heading"];
+      for (const v of result.violations.filter((v) => ["serious", "critical"].includes(v.impact) || HEADINGS.includes(v.id)))
         problems.push(`axe ${v.impact}: ${v.id} (${v.nodes.length}) e.g. ${v.nodes[0]?.target?.join(" ")}`);
     }
     if (shots) await page.screenshot({ path: `${shots}/${(p.replace(/\//g, "_") || "_home")}-${width}.png`, fullPage: true });
