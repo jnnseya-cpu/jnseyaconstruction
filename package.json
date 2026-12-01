@@ -42,5 +42,8 @@
     "syllable": "^5.0.1",
     "typescript": "5.9",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
   }
 }
