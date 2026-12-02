@@ -16,6 +16,16 @@ export const reasons = [
   },
 ];
 
+/**
+ * Zero Harm: the group's health and safety policy (confirmed by Justin,
+ * 1 Dec 2026). A policy statement, not a safety record: no figures.
+ * Shown under the promises on the home page and every company page, and on About.
+ */
+export const zeroHarm = {
+  title: "Zero Harm.",
+  text: "Everyone who works on, visits or lives next to our sites goes home unharmed. One policy across Nseya Consultancy, ETABLIX and Nseya Construction, and for every subcontractor we appoint.",
+};
+
 /** [before, bold, after] */
 export const commitments: [string, string, string][] = [
   ["A reply within ", "one working day", "."],

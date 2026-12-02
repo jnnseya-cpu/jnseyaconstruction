@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { zeroHarm } from "@/shared/content/commitments";
 import Link from "next/link";
 import styles from "@/frontend/components/home/about.module.css";
 import { legalEntityName, structureCompanies } from "@/frontend/components/home/structureData";
@@ -18,10 +19,7 @@ export const metadata: Metadata = {
 };
 
 const values = [
-  {
-    title: "Zero Harm.",
-    text: "Everyone who works on, visits or lives next to our sites goes home unharmed. One policy across Nseya Consultancy, ETABLIX and Nseya Construction, and for every subcontractor we appoint.",
-  },
+  zeroHarm,
   { title: "Certainty.", text: "We promise what we can measure, and we measure what we promise." },
   { title: "Openness.", text: "You see the same numbers we see, every week." },
   {
