@@ -69,3 +69,23 @@ describe("upload storage settings", () => {
     expect(usesS3()).toBe(false);
   });
 });
+
+describe("Turnstile human check", () => {
+  const saved = { ...process.env };
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+  it("is enforced only when the secret and a site key (either name) are both set", async () => {
+    const { turnstileEnabled, turnstileSiteKey } = await import("@/shared/forms/turnstile");
+    delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    delete process.env.TURNSTILE_SITE_KEY;
+    process.env.TURNSTILE_SECRET_KEY = "secret";
+    expect(turnstileEnabled()).toBe(false); // secret alone would block every visitor
+    process.env.TURNSTILE_SITE_KEY = "site";
+    expect(turnstileSiteKey()).toBe("site");
+    expect(turnstileEnabled()).toBe(true);
+    delete process.env.TURNSTILE_SITE_KEY;
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "public-site";
+    expect(turnstileEnabled()).toBe(true);
+  });
+});

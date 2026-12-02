@@ -1,4 +1,5 @@
 import "server-only";
+import { turnstileEnabled } from "@/shared/forms/turnstile";
 import { logEvent } from "./log";
 import { clientIp, overLimit } from "./ratelimit";
 import { spamContentReason } from "./spam-content";
@@ -23,8 +24,9 @@ export async function isSpam(form: FormData, ip?: string | null): Promise<boolea
     await logEvent("spam_blocked", { rule });
     return true;
   }
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return false;
+  // Only when both keys are set: with the secret alone, no browser could pass the check.
+  if (!turnstileEnabled()) return false;
+  const secret = process.env.TURNSTILE_SECRET_KEY!;
   const token = form.get("cf-turnstile-response");
   if (typeof token !== "string" || !token) return true;
   try {

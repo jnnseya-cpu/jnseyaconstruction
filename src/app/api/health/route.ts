@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { usesS3 } from "@/backend/forms/blob";
 import { store } from "@/backend/forms/store";
+import { turnstileEnabled } from "@/shared/forms/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export async function GET() {
   }
   const email = process.env.SMTP_URL ? "configured" : "missing";
   // The human check on every form (Cloudflare Turnstile): needs both keys.
-  const spamCheck = process.env.TURNSTILE_SECRET_KEY && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? "configured" : "missing";
+  const spamCheck = turnstileEnabled() ? "configured" : "missing";
   const uploads = usesS3() ? "configured" : "missing";
   const ok = database === "ok" && email === "configured" && spamCheck === "configured" && uploads === "configured";
   return NextResponse.json(

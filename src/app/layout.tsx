@@ -14,12 +14,15 @@ import { StickyCta } from "@/frontend/components/StickyCta";
 import { JsonLd } from "@/frontend/components/JsonLd";
 import { organizationSchema } from "@/shared/schema";
 import { siteUrl } from "@/shared/cms";
+import { TURNSTILE_META, turnstileSiteKey } from "@/shared/forms/turnstile";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: "Nseya Group Construction", template: "%s | Nseya Group" },
   description: "Birmingham construction group: Nseya Consultancy, ETABLIX site services and Nseya Construction. Trading from 2027.",
   openGraph: { siteName: "Nseya Group Construction", locale: "en_GB", type: "website" },
+  // Public Turnstile site key for the browser (see src/shared/forms/turnstile.ts).
+  ...(turnstileSiteKey() ? { other: { [TURNSTILE_META]: turnstileSiteKey() } } : {}),
   twitter: { card: "summary_large_image" },
 };
 

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { TURNSTILE_META } from "@/shared/forms/turnstile";
 import type { FormState } from "@/shared/forms/types";
 
 /* Shared form controls (section 7 core components; section 6 rules; WCAG 2.2 AA:
@@ -176,13 +177,42 @@ export function Honeypot() {
   );
 }
 
+type TurnstileApi = { render: (el: HTMLElement, opts: { sitekey: string; appearance: string }) => string; remove: (id: string) => void };
+type TurnstileWindow = Window & { turnstile?: TurnstileApi; nseyaTurnstileReady?: () => void };
+
+/**
+ * Cloudflare Turnstile, rendered explicitly so it also appears after client-side
+ * navigation. It adds the hidden "cf-turnstile-response" field to the form.
+ * The site key comes from NEXT_PUBLIC_TURNSTILE_SITE_KEY or the layout's <meta>.
+ */
 export function Turnstile() {
-  const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const ref = useRef<HTMLDivElement>(null);
+  const [key, setKey] = useState<string>(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "");
+  useEffect(() => {
+    if (!key) setKey(document.querySelector<HTMLMetaElement>(`meta[name="${TURNSTILE_META}"]`)?.content ?? "");
+  }, [key]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!key || !el) return;
+    const w = window as TurnstileWindow;
+    let id: string | undefined;
+    const render = () => {
+      if (!w.turnstile || id || el.childElementCount) return;
+      id = w.turnstile.render(el, { sitekey: key, appearance: "interaction-only" });
+    };
+    w.nseyaTurnstileReady = () => window.dispatchEvent(new Event("nseya-turnstile-ready"));
+    window.addEventListener("nseya-turnstile-ready", render);
+    render();
+    return () => {
+      window.removeEventListener("nseya-turnstile-ready", render);
+      if (id) w.turnstile?.remove(id);
+    };
+  }, [key]);
   if (!key) return null;
   return (
     <>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
-      <div className="cf-turnstile" data-sitekey={key} data-appearance="interaction-only" />
+      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=nseyaTurnstileReady" strategy="afterInteractive" />
+      <div ref={ref} />
     </>
   );
 }

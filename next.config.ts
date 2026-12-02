@@ -19,7 +19,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${uploadOrigin()} https://plausible.io https://www.google-analytics.com https://*.google-analytics.com`,
+  `connect-src 'self' ${uploadOrigin()} https://challenges.cloudflare.com https://plausible.io https://www.google-analytics.com https://*.google-analytics.com`,
   "frame-src https://challenges.cloudflare.com",
   "form-action 'self'",
   "frame-ancestors 'none'",
