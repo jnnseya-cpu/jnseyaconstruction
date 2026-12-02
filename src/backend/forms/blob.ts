@@ -1,40 +1,102 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  CopyObjectCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutBucketCorsCommand,
+  PutBucketLifecycleConfigurationCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { awsCredentialsProvider } from "@vercel/functions/oidc";
+import { domains } from "@/shared/content/settings";
+import { logEvent } from "./log";
 
 /**
  * Private object storage for uploads. Two areas:
  *   incoming/<id>  written by the browser with a signed PUT; deleted after 1 day if never claimed
  *   files/<id>     claimed files attached to a record; never public
  *
- * Production (Vercel): any S3-compatible private bucket in London, set with
- * S3_BUCKET, S3_REGION (eu-west-2), S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY,
- * and S3_ENDPOINT for a non-AWS service (Google Cloud Storage interoperability:
- * https://storage.googleapis.com). Development without S3_BUCKET: UPLOAD_DIR
- * on disk, with uploads PUT to /api/uploads/local.
+ * Production (Vercel), either:
+ *   - the Vercel Marketplace "Amazon S3" integration: S3_BUCKET_NAME, AWS_REGION and
+ *     AWS_ROLE_ARN; the site signs in with Vercel OIDC (no stored access key); or
+ *   - any S3-compatible private bucket: S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID,
+ *     S3_SECRET_ACCESS_KEY, and S3_ENDPOINT for a non-AWS service.
+ * Development without a bucket: UPLOAD_DIR on disk, with uploads PUT to /api/uploads/local.
  */
 
-export const usesS3 = () => !!process.env.S3_BUCKET;
+const bucketName = () => process.env.S3_BUCKET || process.env.S3_BUCKET_NAME || "";
+const regionName = () => process.env.S3_REGION || process.env.AWS_REGION || "eu-west-2";
+export const usesS3 = () => !!bucketName();
+
+function credentials() {
+  if (process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY) {
+    return { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY };
+  }
+  // Vercel Marketplace integration: short-lived credentials from the project's OIDC token.
+  if (process.env.AWS_ROLE_ARN) return awsCredentialsProvider({ roleArn: process.env.AWS_ROLE_ARN });
+  return undefined;
+}
 
 let client: S3Client | null = null;
 function s3() {
   client ??= new S3Client({
-    region: process.env.S3_REGION || "eu-west-2",
+    region: regionName(),
     endpoint: process.env.S3_ENDPOINT || undefined,
     forcePathStyle: !!process.env.S3_ENDPOINT,
-    credentials:
-      process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY
-        ? { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY }
-        : undefined,
+    credentials: credentials(),
   });
   return client;
 }
-const bucket = () => process.env.S3_BUCKET!;
+const bucket = () => bucketName();
+
+/**
+ * Sets the two bucket rules the uploads depend on, so nobody has to set them by
+ * hand in the AWS console: CORS (browsers may PUT to the bucket, from our own
+ * site only) and a lifecycle rule (unclaimed uploads in incoming/ are deleted
+ * after a day). Idempotent. Run once per server instance before the first
+ * upload ticket, and by the daily job.
+ */
+export async function ensureBucketRules(): Promise<"ok" | "skipped" | "failed"> {
+  if (!usesS3() || process.env.S3_ENDPOINT) return "skipped";
+  const origins = [...new Set([`https://${domains.canonical}`, process.env.SITE_URL].filter((o): o is string => !!o && o.startsWith("https://")))];
+  try {
+    await s3().send(
+      new PutBucketCorsCommand({
+        Bucket: bucket(),
+        CORSConfiguration: { CORSRules: [{ AllowedOrigins: origins, AllowedMethods: ["PUT"], AllowedHeaders: ["content-type"], MaxAgeSeconds: 3000 }] },
+      }),
+    );
+    await s3().send(
+      new PutBucketLifecycleConfigurationCommand({
+        Bucket: bucket(),
+        LifecycleConfiguration: {
+          Rules: [
+            {
+              ID: "delete-unfinished-uploads",
+              Status: "Enabled",
+              Filter: { Prefix: "incoming/" },
+              Expiration: { Days: 1 },
+              AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 },
+            },
+          ],
+        },
+      }),
+    );
+    return "ok";
+  } catch (err) {
+    await logEvent("bucket_rules_failed", { context: "uploads", error: err instanceof Error ? err.name : "unknown" }, { alertOnRepeat: true });
+    return "failed";
+  }
+}
+let rulesOnce: Promise<unknown> | null = null;
 
 function assertStorage() {
-  if (!usesS3() && process.env.VERCEL) throw new Error("S3_BUCKET is not set. Vercel has no persistent disk for uploads.");
+  if (!usesS3() && process.env.VERCEL) throw new Error("No upload bucket is configured (S3_BUCKET or S3_BUCKET_NAME). Vercel has no persistent disk for uploads.");
 }
 
 const localRoot = () => path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? "./storage/uploads");
@@ -50,6 +112,8 @@ export async function signedPutUrl(id: string, contentType: string, size: number
   assertStorage();
   safeId(id);
   if (!usesS3()) return `/api/uploads/local?t=${encodeURIComponent(localToken)}`;
+  rulesOnce ??= ensureBucketRules();
+  await rulesOnce;
   return getSignedUrl(
     s3(),
     new PutObjectCommand({ Bucket: bucket(), Key: `incoming/${id}`, ContentType: contentType, ContentLength: size }),

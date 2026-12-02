@@ -4,10 +4,11 @@ const isDev = process.env.NODE_ENV !== "production";
 
 /** Origin the browser PUTs uploads to (the private S3-compatible bucket). */
 function uploadOrigin() {
-  const bucket = process.env.S3_BUCKET;
+  const bucket = process.env.S3_BUCKET || process.env.S3_BUCKET_NAME;
   if (!bucket) return "";
   if (process.env.S3_ENDPOINT) return new URL(process.env.S3_ENDPOINT).origin;
-  return `https://${bucket}.s3.${process.env.S3_REGION || "eu-west-2"}.amazonaws.com`;
+  const region = process.env.S3_REGION || process.env.AWS_REGION || "eu-west-2";
+  return `https://${bucket}.s3.${region}.amazonaws.com https://${bucket}.s3.amazonaws.com`;
 }
 
 // NF-05: security headers. Scripts allow 'unsafe-inline' because Next.js injects

@@ -55,9 +55,10 @@ try {
   const body = await res.json().catch(() => ({}));
   if (body.database === "down") bad("**Database is not answering**: forms cannot save anything.");
   if (body.email === "missing") bad("**Email is not configured** (`SMTP_URL` in Vercel): nobody receives acknowledgements or alerts.");
+  if (body.uploads === "missing") bad("**File uploads are not configured** (no S3 bucket connected in Vercel): CV, certificate and drawing uploads fail.");
   if (body.spamCheck === "missing") bad("**The human check (Cloudflare Turnstile) is not configured**: add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel and redeploy.");
-  if (res.status !== 200 && !["down", "missing"].some((v) => [body.database, body.email, body.spamCheck].includes(v))) bad(`Health endpoint returned ${res.status}`);
-  if (res.status === 200) ok("database, email and human check configured");
+  if (res.status !== 200 && !["down", "missing"].some((v) => [body.database, body.email, body.spamCheck, body.uploads].includes(v))) bad(`Health endpoint returned ${res.status}`);
+  if (res.status === 200) ok("database, email, uploads and human check configured");
 } catch (e) {
   bad(`Health endpoint did not answer: ${e.name}`);
 }

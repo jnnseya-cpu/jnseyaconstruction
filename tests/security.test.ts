@@ -53,3 +53,19 @@ describe("personal-data exports", () => {
     expect(exportAuthorised(`Bearer ${"e".repeat(40)}`)).toBe(true);
   });
 });
+
+describe("upload storage settings", () => {
+  const saved = { ...process.env };
+  afterEach(() => {
+    process.env = { ...saved };
+  });
+  it("recognise the Vercel Marketplace S3 integration's variable names", async () => {
+    delete process.env.S3_BUCKET;
+    process.env.S3_BUCKET_NAME = "s3-example-bucket";
+    process.env.AWS_ROLE_ARN = "arn:aws:iam::000000000000:role/Vercel/example";
+    const { usesS3 } = await import("@/backend/forms/blob");
+    expect(usesS3()).toBe(true);
+    delete process.env.S3_BUCKET_NAME;
+    expect(usesS3()).toBe(false);
+  });
+});

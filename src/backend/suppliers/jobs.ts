@@ -3,7 +3,7 @@ import { siteUrl } from "@/shared/cms";
 import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
 import { store } from "@/backend/forms/store";
-import { collectFileIds, purgeIncoming, removeObject, writeExport } from "@/backend/forms/blob";
+import { collectFileIds, ensureBucketRules, purgeIncoming, removeObject, writeExport } from "@/backend/forms/blob";
 import { construxCsv } from "./export";
 import type { SupplierRecord } from "@/shared/suppliers/model";
 import { reminderKey, remindersDue } from "@/shared/suppliers/rules";
@@ -123,6 +123,8 @@ export async function runDaily(now = new Date()) {
   const purged = await s.purgeExpired(now);
   await s.purgeRateLimits();
   const incomingPurged = await purgeIncoming();
+  // Re-applies the bucket upload and clean-up rules in case they were changed or removed.
+  await ensureBucketRules();
   const csv = construxCsv((await supplierRecords()).map((x) => ({ ref: x.ref, data: x.data })), now);
   const file = `construx-suppliers-${now.toISOString().slice(0, 10)}.csv`;
   await writeExport(file, csv);
