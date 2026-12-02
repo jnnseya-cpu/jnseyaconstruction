@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/frontend/components/PageHero";
 import { LoginForm, RenewalForm } from "@/frontend/components/suppliers/AccountForms";
-import { signOut } from "@/backend/actions/supplier";
+import { signOut, updateMessagePrefs } from "@/backend/actions/supplier";
+import { channelsOff } from "@/backend/events/engine";
+import { notificationsFor } from "@/backend/events/feed";
 import { formatDate } from "@/shared/format";
 import { docTypeLabels, statusLabels } from "@/shared/suppliers/catalogue";
 import { activeDocs, missingDocs } from "@/shared/suppliers/checks";
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ prefs?: string }> }) {
   const rec = await getSignedInSupplier();
   const crumbs = [{ name: "Suppliers", href: "/suppliers" }, { name: "Supplier account", href: "/suppliers/account" }];
 
@@ -42,6 +44,10 @@ export default async function AccountPage() {
   }
 
   const r = rec.data;
+
+  const [messages, off, sp] = await Promise.all([notificationsFor("supplier", rec.id, 8), channelsOff(r.email), searchParams]);
+
+  const prefsSaved = sp.prefs === "saved";
   const docs = activeDocs(r.documents).sort((a, b) => (a.expiry ?? "9999").localeCompare(b.expiry ?? "9999"));
   const missing = missingDocs(r);
   const attention = docs.filter((d) => d.expiry && daysUntil(d.expiry) <= 30);
@@ -171,6 +177,39 @@ export default async function AccountPage() {
           </div>
 
           <aside className="span-4 start-8 stack" aria-label="Your details">
+            <div className="notice" id="messages">
+              <h2 style={{ fontSize: "1.125rem" }}>Messages</h2>
+              {messages.length ? (
+                <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>
+                  {messages.map((m) => (
+                    <li key={m.id} style={{ marginBottom: 8 }}>
+                      <strong>{m.data.title}</strong>
+                      <br />
+                      {m.data.body}
+                      <br />
+                      <span className="muted">{formatDate(m.createdAt.slice(0, 10))}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="small" style={{ margin: 0 }}>No messages yet.</p>
+              )}
+            </div>
+            <div className="notice">
+              <h2 style={{ fontSize: "1.125rem" }}>How we contact you</h2>
+              {prefsSaved && <p className="small" role="status" style={{ marginTop: 0 }}><strong>Saved.</strong></p>}
+              <form action={updateMessagePrefs} className="small">
+                <p style={{ margin: "0 0 8px" }}>Email and messages here always reach you. Choose the extras for reminders:</p>
+                <label className="choice" style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+                  <input type="checkbox" name="sms" defaultChecked={!off.includes("sms")} /> Text messages to {r.company.phone || "your mobile"}
+                </label>
+                <label className="choice" style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+                  <input type="checkbox" name="whatsapp" defaultChecked={!off.includes("whatsapp")} /> WhatsApp messages
+                </label>
+                <button type="submit" className="btn btn--ghost">Save</button>
+                <p className="muted" style={{ margin: "10px 0 0" }}>Notices about suspension, blocked orders and sign-in always go out. Text and WhatsApp start once we switch them on.</p>
+              </form>
+            </div>
             <div className="notice">
               <h2 style={{ fontSize: "1.125rem" }}>Your details</h2>
               <p className="small" style={{ margin: 0 }}>

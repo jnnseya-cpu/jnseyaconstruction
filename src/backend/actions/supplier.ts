@@ -14,7 +14,8 @@ import { businessTypeLabel, isRegisteredBusiness } from "@/shared/suppliers/cata
 import { checkWasteCarrier } from "@/backend/suppliers/environmentAgency";
 import { daysUntil, normaliseCompanyNumber, skipsHealthAndSafety } from "@/shared/suppliers/rules";
 import { computeOrderGates, gateSummary, normaliseWasteCarrierNumber, suspendingExpired, ticketForDocType, tickets, type TicketAnswers } from "@/shared/suppliers/tickets";
-import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
+import { emit, setChannelsOff } from "@/backend/events/engine";
+import { inbox } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
 import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
@@ -55,15 +56,11 @@ export async function startApplication(_prev: FormState, form: FormData): Promis
       { email: parsed.data.email, step: 1, documents: [] },
       { ref: hash, expiresAt: new Date(Date.now() + DRAFT_DAYS * 86400_000) },
     );
-    await sendEmail(
-      {
-        to: parsed.data.email,
-        subject: "Your supplier application: link to continue",
-        text: `Thank you for starting your supplier application with Nseya Group Construction.\n\nYour progress is saved after each step. To continue at any time in the next ${DRAFT_DAYS} days, use this link:\n\n${siteUrl()}/suppliers/apply?resume=${token}\n\nKeep this link private: anyone with it can see and change your application.${signature}`,
-      },
-      "FM-03 resume link",
-      { toVisitor: true },
-    );
+    await emit("supplier.draft_started", {
+      to: { email: parsed.data.email },
+      data: { days: String(DRAFT_DAYS), resumeUrl: `${siteUrl()}/suppliers/apply?resume=${token}` },
+      toVisitor: true,
+    });
     await logEvent("supplier_draft_started", { form: "FM-03" });
   } catch (err) {
     await logEvent("form_failed", { form: "FM-03", context: "FM-03 start", error: err instanceof Error ? err.name : "unknown" }, { alertOnRepeat: true });
@@ -411,28 +408,24 @@ export async function submitApplication(_prev: FormState, form: FormData): Promi
     };
     ref = await nextReference("SUP");
     // Active supplier record: no expiry (kept while active, then 6 years; see header).
-    await store().insert("supplier", record, { ref, expiresAt: null });
+    const saved = await store().insert("supplier", record, { ref, expiresAt: null });
     await store().remove("supplier_draft", rec.id);
     await logEvent("form_submitted", { form: "FM-03", ref });
 
     const failed = record.checks.filter((c) => c.result !== "pass");
     const gates = gateSummary(record.orderGates ?? []);
     await Promise.all([
-      sendEmail(
-        {
-          to: d.email,
-          subject: `Supplier application received: ${ref}`,
-          text: `${greeting(d.company.contactName)}\n\nThank you for applying to join the Nseya Group Construction supply chain. Your reference number is ${ref}.\n\nStatus: ${statusLabels.applied}.\n\nWhat happens next: our supply-chain coordinator checks your evidence and references, normally within 10 working days, and emails you the decision with the reason. You can see your status and keep your documents up to date at ${siteUrl()}/suppliers/account.\n\nWe never ask for bank details by email. After approval we request them through your signed-in supplier account and confirm them by phone on a number we already hold.${signature}`,
-        },
-        "FM-03 acknowledgement",
-        { toVisitor: true },
-      ),
-      sendEmail(
-        {
-          to: inbox.supplyChain(),
-          replyTo: d.email,
+      emit("supplier.application_received", {
+        to: { email: d.email, phone: d.company.phone, supplierId: saved.id },
+        data: { name: d.company.contactName, ref, status: statusLabels.applied, accountUrl: `${siteUrl()}/suppliers/account` },
+        toVisitor: true,
+      }),
+      emit("supplier.application_alert", {
+        to: { email: inbox.supplyChain() },
+        replyTo: d.email,
+        data: {
           subject: `[${ref}] New supplier application: ${d.company.legalName}`,
-          text: [
+          body: [
             `Reference: ${ref}`,
             `Business: ${d.company.legalName} (${d.company.companyNumber || businessTypeLabel(d.company.businessType)})`,
             `Companies House: ${chStatus ?? "not checked"}`,
@@ -449,8 +442,7 @@ export async function submitApplication(_prev: FormState, form: FormData): Promi
             "Prequalification task: open. Target decision: 10 working days.",
           ].join("\n"),
         },
-        "FM-03 owner alert",
-      ),
+      }),
     ]);
   } catch (err) {
     await logEvent("form_failed", { form: "FM-03", context: "FM-03 submit", error: err instanceof Error ? err.name : "unknown" }, { alertOnRepeat: true });
@@ -478,15 +470,11 @@ export async function requestLogin(_prev: FormState, form: FormData): Promise<Fo
     if (supplier) {
       const { token, hash } = newToken();
       await store().insert("login_token", { supplierId: supplier.id, used: false }, { ref: hash, expiresAt: new Date(Date.now() + LOGIN_MINUTES * 60_000) });
-      await sendEmail(
-        {
-          to: supplier.data.email,
-          subject: "Your sign-in link",
-          text: `Use this link to sign in to your Nseya supplier account. It works once and expires in ${LOGIN_MINUTES} minutes.\n\n${siteUrl()}/suppliers/account/verify?token=${token}\n\nIf you did not ask for this, you can ignore this email.${signature}`,
-        },
-        "SC-03 sign-in link",
-        { toVisitor: true },
-      );
+      await emit("supplier.signin_link", {
+        to: { email: supplier.data.email },
+        data: { minutes: String(LOGIN_MINUTES), signinUrl: `${siteUrl()}/suppliers/account/verify?token=${token}` },
+        toVisitor: true,
+      });
     }
     await logEvent("supplier_login_requested", { matched: !!supplier });
   } catch (err) {
@@ -508,6 +496,20 @@ export async function consumeLogin(_prev: FormState, form: FormData): Promise<Fo
   await setSupplierSession(supplier.id, supplier.data.sessionVersion ?? 0);
   await logEvent("supplier_signed_in", { ok: true });
   redirect("/suppliers/account");
+}
+
+/**
+ * Message preferences in the supplier account: text and WhatsApp can be switched
+ * off. Email, the in-app feed and mandatory notices (suspension, blocked orders,
+ * sign-in links) always go out.
+ */
+export async function updateMessagePrefs(form: FormData): Promise<void> {
+  const rec = await getSignedInSupplier();
+  if (!rec) redirect("/suppliers/account");
+  const off = (["sms", "whatsapp"] as const).filter((c) => form.get(c) !== "on");
+  await setChannelsOff(rec.data.email, [...off]);
+  await logEvent("supplier_message_prefs", { sms: !off.includes("sms"), whatsapp: !off.includes("whatsapp") });
+  redirect("/suppliers/account?prefs=saved#messages");
 }
 
 /** Signs out everywhere: bumping the session version invalidates every earlier session cookie. */
@@ -586,14 +588,13 @@ export async function uploadRenewal(_prev: FormState, form: FormData): Promise<F
   const unblocked = (data.orderGates ?? []).filter((g) => !g.eligible && orderGates.some((n) => n.work === g.work && n.eligible)).map((g) => g.label);
   await store().update<SupplierRecord>("supplier", rec.id, { ...data, documents, insurance, accreditations, suspended, orderGates, orderGatesAt: now.toISOString() });
   await logEvent("supplier_document_renewed", { ref: rec.ref ?? "", type });
-  await sendEmail(
-    {
-      to: inbox.supplyChain(),
+  await emit("supplier.document_renewed_alert", {
+    to: { email: inbox.supplyChain() },
+    data: {
       subject: `[${rec.ref}] Document renewed: ${docTypeLabels[type]}`,
-      text: `${data.company.legalName} uploaded a renewed ${docTypeLabels[type]}${expiry ? `, expiring ${expiry}` : ""}${limit ? `, limit £${limit.toLocaleString("en-GB")}` : ""}.\nFile scan status: ${doc.file.scan}.${data.suspended && !suspended ? "\nNo documents are now expired: the supplier is no longer suspended from new awards." : ""}${unblocked.length ? `\nNow eligible for orders: ${unblocked.join(", ")}.` : ""}${tf === "waste-carrier" ? `\nWaste carrier register: ${accreditations.tickets?.["waste-carrier"]?.register?.detail ?? "not checked"}.` : ""}`,
+      body: `${data.company.legalName} uploaded a renewed ${docTypeLabels[type]}${expiry ? `, expiring ${expiry}` : ""}${limit ? `, limit £${limit.toLocaleString("en-GB")}` : ""}.\nFile scan status: ${doc.file.scan}.${data.suspended && !suspended ? "\nNo documents are now expired: the supplier is no longer suspended from new awards." : ""}${unblocked.length ? `\nNow eligible for orders: ${unblocked.join(", ")}.` : ""}${tf === "waste-carrier" ? `\nWaste carrier register: ${accreditations.tickets?.["waste-carrier"]?.register?.detail ?? "not checked"}.` : ""}`,
     },
-    "SC-03 renewal alert",
-  );
+  });
   const stillBlocked = orderGates.filter((g) => !g.eligible && g.blockedBy.some((b) => b.docType === type));
   return {
     status: "success",

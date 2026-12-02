@@ -1,5 +1,6 @@
 import "server-only";
-import { greeting, inbox, sendEmail, signature } from "./email";
+import { emit } from "@/backend/events/engine";
+import { inbox } from "./email";
 import { logEvent } from "./log";
 import { addMonths, store } from "./store";
 
@@ -41,15 +42,12 @@ export async function sendApplicationStatus(ref: string, stage: ApplicationStage
   const expiresAt = stage === "unsuccessful" ? addMonths(new Date(), 6) : undefined;
   await store().update("application", rec.id, { ...rec.data, status: stage }, expiresAt ? { expiresAt } : {});
   await logEvent("application_status", { ref, stage });
-  return sendEmail(
-    {
-      to: rec.data.email,
-      subject: `Your application ${ref}: ${stage === "received" ? "received" : "update"}`,
-      text: `${greeting(rec.data.name)}\n\n${stageText[stage]}\n\nRole: ${rec.data.role}\nReference: ${ref}${signature}`,
-      replyTo: inbox.people() || undefined,
-    },
-    "FM-04 status",
-  );
+  const results = await emit("application.status", {
+    to: { email: rec.data.email, phone: rec.data.phone },
+    replyTo: inbox.people() || undefined,
+    data: { name: rec.data.name, ref, role: rec.data.role, stage, stageText: stageText[stage] },
+  });
+  return results.some((r) => r.channel === "email" && r.status === "sent");
 }
 
 const csvCell = (v: unknown) => {

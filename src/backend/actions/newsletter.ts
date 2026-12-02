@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { siteUrl } from "@/shared/cms";
-import { sendEmail, signature } from "@/backend/forms/email";
+import { emit } from "@/backend/events/engine";
 import { logEvent } from "@/backend/forms/log";
 import { isSpam } from "@/backend/forms/spam";
 import { store } from "@/backend/forms/store";
@@ -43,15 +43,7 @@ export async function subscribe(_prev: FormState, form: FormData): Promise<FormS
   else await s.insert("newsletter", data, { expiresAt: pendingExpiry });
   await logEvent("form_submitted", { form: "FM-06" });
   if (data.status === "pending") {
-    await sendEmail(
-      {
-        to: addr,
-        subject: "Please confirm your subscription",
-        text: `Please confirm you want field notes from Nseya Group Construction by opening this link:\n\n${siteUrl()}/newsletter/confirm?token=${token}\n\nIf you did not ask for this, ignore this email and we will delete your address within 30 days.${signature}`,
-      },
-      "FM-06 confirm",
-      { toVisitor: true },
-    );
+    await emit("newsletter.confirm", { to: { email: addr }, data: { confirmUrl: `${siteUrl()}/newsletter/confirm?token=${token}` }, toVisitor: true });
   }
   return { status: "success", message: "Check your inbox and open the link to confirm. Nothing is sent until you confirm." };
 }

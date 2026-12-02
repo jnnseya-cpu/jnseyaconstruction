@@ -25,7 +25,12 @@ export type RecordKind =
   | "talent_pool"
   | "login_token"
   | "job_alert"
-  | "event_log";
+  | "event_log"
+  | "delivery"
+  | "notification"
+  | "comm_prefs"
+  | "staff"
+  | "staff_login_token";
 
 export interface StoredRecord<T = Record<string, unknown>> {
   id: string;

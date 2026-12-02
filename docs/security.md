@@ -12,6 +12,7 @@ No website can be made impossible to attack. This one is built so that the commo
 | Upload abuse and cost | Signed one-file upload tickets (exact size and type, 15 minutes), file-signature check, 1-day expiry of unclaimed uploads, at most 40 tickets an hour per IP; files from rejected or replaced supplier steps are deleted | `uploads.ts`, `upload-actions.ts`, `actions/supplier.ts` |
 | Lookup quota abuse (Companies House, Environment Agency) | At most 60 lookups an hour per IP | `src/app/api/*/route.ts` |
 | Account takeover | Single-use sign-in links consumed atomically by POST, 32-byte tokens stored only as hashes, httpOnly Secure SameSite cookies, sign-out revokes every session on every device (`sessionVersion`) | `src/backend/suppliers/auth.ts`, `data.ts` |
+| Staff area (`/admin`) | Allow-listed email sign-in links (`ADMIN_EMAILS`), single-use and consumed by POST, 12-hour sessions limited to `/admin`, sign-out on every device; same answer for unknown addresses; recipients masked in the delivery log | `src/backend/admin/auth.ts`, `src/backend/actions/admin.ts` |
 | Personal-data exports | Separate `EXPORT_SECRET` (32+ characters, no fallback), 404 for anyone else, every download logged with a row count | `careers/export`, `api/cron/construx-export` |
 | Tokens leaking to analytics | GA4 receives the page path only, never the query string | `CookieConsent.tsx` |
 | Newsletter abuse | Confirmation needs a button press (email scanners cannot confirm); confirmed subscribers are never changed by a new sign-up | `actions/newsletter.ts` |

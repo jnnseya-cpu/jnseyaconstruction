@@ -2,7 +2,8 @@
 
 import { z } from "zod";
 import { projectTypeLabels, projectTypes, scoreDiagnostic } from "@/shared/forms/diagnostic-options";
-import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
+import { emit } from "@/backend/events/engine";
+import { inbox } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
 import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
@@ -76,23 +77,19 @@ export async function submitDiagnostic(_prev: FormState, form: FormData): Promis
     await logEvent("form_submitted", { form: "FM-02", ref, score: fit.score });
 
     await Promise.all([
-      sendEmail(
-        {
-          to: d.email,
-          subject: `We have your Site Systems Diagnostic request: ${ref}`,
-          text: `${greeting(d.name)}\n\nThank you for asking ETABLIX for a Site Systems Diagnostic call. Your reference number is ${ref}.\n\nWe reply within one working day to arrange a time.${
-            process.env.NEXT_PUBLIC_BOOKING_URL ? `\n\nYou can also choose a time now: ${process.env.NEXT_PUBLIC_BOOKING_URL}` : ""
-          }${signature}`,
-        },
-        "FM-02 acknowledgement",
-        { toVisitor: true },
-      ),
-      sendEmail(
-        {
-          to: inbox.etablix(),
-          replyTo: d.email,
+      emit("diagnostic.received", {
+        to: { email: d.email },
+        data: { name: d.name, ref, bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || undefined },
+        company: "etablix",
+        toVisitor: true,
+      }),
+      emit("diagnostic.alert", {
+        to: { email: inbox.etablix() },
+        replyTo: d.email,
+        company: "etablix",
+        data: {
           subject: `[${ref}] ETABLIX diagnostic: ${projectTypeLabels[d.projectType]}, peak ${d.workforcePeak}, fit ${fit.score}/6`,
-          text: [
+          body: [
             `Reference: ${ref}`,
             `Tag: ETABLIX diagnostic`,
             `Best-fit score (provisional criteria): ${fit.score}/6`,
@@ -115,8 +112,7 @@ export async function submitDiagnostic(_prev: FormState, form: FormData): Promis
             .filter(Boolean)
             .join("\n"),
         },
-        "FM-02 owner alert",
-      ),
+      }),
     ]);
     return { status: "success", ref };
   } catch (err) {

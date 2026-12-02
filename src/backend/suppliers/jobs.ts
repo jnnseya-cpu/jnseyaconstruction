@@ -1,6 +1,7 @@
 import "server-only";
 import { siteUrl } from "@/shared/cms";
-import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
+import { emit } from "@/backend/events/engine";
+import { inbox } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
 import { store } from "@/backend/forms/store";
 import { collectFileIds, ensureBucketRules, purgeIncoming, removeObject, writeExport } from "@/backend/forms/blob";
@@ -39,14 +40,20 @@ export async function runDaily(now = new Date()) {
       const consequence = ticket
         ? `If it expires, you cannot receive orders for work that needs ${ticket.label} until it is replaced.`
         : "If a required document expires, you are suspended from new awards until it is replaced.";
-      const ok = await sendEmail(
-        {
-          to: r.email,
-          subject: `${doc.label} expires in ${days} day${days === 1 ? "" : "s"} (${rec.ref})`,
-          text: `${greeting(r.company.contactName)}\n\nYour ${ticket ? doc.label : doc.label.toLowerCase()} on our records expires on ${doc.expiry}.\n\nPlease upload the renewed document before then: ${siteUrl()}/suppliers/account\n\n${consequence}${signature}`,
+      const results = await emit("supplier.document_expiring", {
+        to: { email: r.email, phone: r.company.phone, supplierId: rec.id },
+        data: {
+          name: r.company.contactName,
+          ref: rec.ref ?? "",
+          document: doc.label,
+          documentInSentence: ticket ? doc.label : doc.label.toLowerCase(),
+          days: String(days),
+          expiry: doc.expiry,
+          accountUrl: `${siteUrl()}/suppliers/account`,
+          consequence,
         },
-        `supplier reminder ${stage}`,
-      );
+      });
+      const ok = results.some((x) => x.channel === "email" && x.status === "sent");
       if (ok) {
         sent.push(reminderKey(doc, stage));
         reminders++;
@@ -55,22 +62,17 @@ export async function runDaily(now = new Date()) {
     const isSuspended = suspendingExpired(r.documents, now).length > 0;
     if (isSuspended && !r.suspended) {
       suspended++;
-      await sendEmail(
-        {
-          to: inbox.supplyChain(),
+      await emit("supplier.suspended_alert", {
+        to: { email: inbox.supplyChain() },
+        data: {
           subject: `[${rec.ref}] Suspended from new awards: expired document`,
-          text: `${r.company.legalName} has an expired document: ${suspendingExpired(r.documents, now).map((d) => d.label).join(", ")}. The supplier is suspended from new awards until it is replaced.`,
+          body: `${r.company.legalName} has an expired document: ${suspendingExpired(r.documents, now).map((d) => d.label).join(", ")}. The supplier is suspended from new awards until it is replaced.`,
         },
-        "supplier suspension alert",
-      );
-      await sendEmail(
-        {
-          to: r.email,
-          subject: `Action needed: expired document (${rec.ref})`,
-          text: `${greeting(r.company.contactName)}\n\nA document on our records has expired, so we cannot offer you new work until it is replaced. Upload the renewed document here: ${siteUrl()}/suppliers/account${signature}`,
-        },
-        "supplier suspension notice",
-      );
+      });
+      await emit("supplier.suspended", {
+        to: { email: r.email, phone: r.company.phone, supplierId: rec.id },
+        data: { name: r.company.contactName, ref: rec.ref ?? "", accountUrl: `${siteUrl()}/suppliers/account` },
+      });
     }
     if (!isSuspended && r.suspended) reinstated++;
 
@@ -80,22 +82,22 @@ export async function runDaily(now = new Date()) {
     if (blockedNow.length && r.orderGates) {
       gatesBlocked += blockedNow.length;
       const lines = blockedNow.map((g) => `- ${g.label}: ${g.blockedBy.map((b) => `${b.label} (${b.detail})`).join("; ")}`).join("\n");
-      await sendEmail(
-        {
-          to: inbox.supplyChain(),
+      await emit("supplier.order_blocked_alert", {
+        to: { email: inbox.supplyChain() },
+        data: {
           subject: `[${rec.ref}] Blocked from orders: ticket missing or expired`,
-          text: `${r.company.legalName} can no longer receive orders for:\n${lines}\n\nThe block lifts when a valid ticket is uploaded.`,
+          body: `${r.company.legalName} can no longer receive orders for:\n${lines}\n\nThe block lifts when a valid ticket is uploaded.`,
         },
-        "supplier gate alert",
-      );
-      await sendEmail(
-        {
-          to: r.email,
-          subject: `Action needed: ticket expired (${rec.ref})`,
-          text: `${greeting(r.company.contactName)}\n\nWe cannot offer you orders for this work until a valid ticket is on our records:\n${blockedNow.map((g) => `- ${g.label}: upload ${g.blockedBy.map((b) => b.toUnblock).join("; and ")}`).join("\n")}\n\nUpload it here: ${siteUrl()}/suppliers/account${signature}`,
+      });
+      await emit("supplier.order_blocked", {
+        to: { email: r.email, phone: r.company.phone, supplierId: rec.id },
+        data: {
+          name: r.company.contactName,
+          ref: rec.ref ?? "",
+          items: blockedNow.map((g) => `- ${g.label}: upload ${g.blockedBy.map((b) => b.toUnblock).join("; and ")}`).join("\n"),
+          accountUrl: `${siteUrl()}/suppliers/account`,
         },
-        "supplier gate notice",
-      );
+      });
     }
     const gatesChanged = JSON.stringify(gates) !== JSON.stringify(r.orderGates ?? []);
     if (sent.length !== r.remindersSent.length || isSuspended !== r.suspended || gatesChanged) {

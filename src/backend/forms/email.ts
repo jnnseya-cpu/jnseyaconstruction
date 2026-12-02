@@ -17,6 +17,8 @@ export interface Email {
   to: string;
   subject: string;
   text: string;
+  /** Branded HTML version (src/backend/events/branding.ts); text stays as the fallback. */
+  html?: string;
   replyTo?: string;
 }
 
@@ -40,6 +42,7 @@ async function deliver(msg: Email) {
   await fs.mkdir(dir, { recursive: true });
   const name = `${new Date().toISOString().replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 8)}.txt`;
   await fs.writeFile(path.join(dir, name), `From: ${from}\nTo: ${msg.to}\nSubject: ${msg.subject}\n${msg.replyTo ? `Reply-To: ${msg.replyTo}\n` : ""}\n${msg.text}\n`);
+  if (msg.html) await fs.writeFile(path.join(dir, name.replace(/\.txt$/, ".html")), msg.html);
 }
 
 /**
@@ -112,5 +115,3 @@ export const inbox = {
   people: () => process.env.INBOX_PEOPLE || mailboxes.careers,
   alerts: () => process.env.INBOX_ALERTS || mailboxes.justin,
 };
-
-export const signature = `\n\nNseya Group Construction\nJNN Global Ltd, company number 15405437, registered in England and Wales.\nRegistered office: 30 Fairford Road, Kingstanding, Birmingham B44 8DJ.`;

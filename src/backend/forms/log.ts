@@ -19,10 +19,11 @@ export async function logEvent(event: string, detail: Record<string, string | nu
       );
       if (recent.length >= 2) {
         console.error(JSON.stringify({ event: "ALERT", reason: `${event} twice within an hour`, context: detail.context }));
-        // Alert via email without recursion into sendEmail's own failure path.
-        const { sendEmail, inbox } = await import("./email");
-        if (event !== "email_failed") {
-          await sendEmail({ to: inbox.alerts(), subject: `Website alert: ${event} (${detail.context})`, text: JSON.stringify(line, null, 2) }, "alert");
+        // Alert through the event engine (email, staff dashboard, and SMS/push once
+        // connected), never for email failures themselves (no recursion).
+        if (event !== "email_failed" && event !== "event_delivery_failed") {
+          const [{ emit }, { inbox }] = await Promise.all([import("@/backend/events/engine"), import("./email")]);
+          await emit("system.alert", { to: { email: inbox.alerts() }, data: { subject: `Website alert: ${event} (${detail.context})`, body: JSON.stringify(line, null, 2) } });
         }
       }
     }

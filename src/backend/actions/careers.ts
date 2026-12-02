@@ -9,7 +9,8 @@ import {
   talentPoolSchema,
 } from "@/shared/forms/careers-schema";
 import { siteUrl } from "@/shared/cms";
-import { greeting, inbox, plainLabel, sendEmail, signature } from "@/backend/forms/email";
+import { emit } from "@/backend/events/engine";
+import { inbox, plainLabel } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
 import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
@@ -27,12 +28,7 @@ const token = () => randomBytes(24).toString("base64url");
 
 const spamReply: FormState = { status: "success", message: "Thank you. Your form has been received." };
 
-const STAGE_TEXT = `What happens next
-1. Received: we have your application (this email).
-2. Shortlisted: we email you if you are shortlisted for a short phone call.
-3. Interview: we invite you to an interview or a site visit.
-4. Outcome: we email you with our decision.
-We reply to every applicant within five working days, and decide within four weeks of applying.`;
+/* The "what happens next" text lives in the application.received template (src/backend/events/templates.ts). */
 
 export async function submitApplication(_prev: FormState, form: FormData): Promise<FormState> {
   const values = formToObject(form);
@@ -87,20 +83,12 @@ export async function submitApplication(_prev: FormState, form: FormData): Promi
     await logEvent("form_submitted", { form: "FM-04", ref, route: d.applyRoute });
 
     await Promise.all([
-      sendEmail(
-        {
-          to: d.email,
-          subject: `We have your application: ${ref}`,
-          text: `${greeting(d.name)}\n\nThank you for applying for ${plainLabel(d.role, "a role with us")}. Your reference number is ${ref}.\n\n${STAGE_TEXT}\n\nIf you need any adjustments for an interview, reply to this email and tell us.${signature}`,
-        },
-        "FM-04 acknowledgement",
-        { toVisitor: true },
-      ),
-      sendEmail(
-        {
-          to: inbox.people(),
-          subject: `[${ref}] New application: ${d.role}`,
-          text: [
+      emit("application.received", { to: { email: d.email, phone: d.phone }, data: { name: d.name, ref, role: d.role }, toVisitor: true }),
+      emit("application.alert", {
+        to: { email: inbox.people() },
+        data: {
+          subject: `[${ref}] New application: ${plainLabel(d.role, "role not stated")}`,
+          body: [
             `Reference: ${ref}`,
             `Role: ${d.role}`,
             d.vacancySlug && !d.vacancySlug.startsWith("general") && `Vacancy: ${siteUrl()}/careers/vacancies/${d.vacancySlug}`,
@@ -117,8 +105,7 @@ export async function submitApplication(_prev: FormState, form: FormData): Promi
             .filter(Boolean)
             .join("\n"),
         },
-        "FM-04 owner alert",
-      ),
+      }),
     ]);
     return { status: "success", ref };
   } catch (err) {
@@ -141,19 +128,15 @@ export async function submitTalentPool(_prev: FormState, form: FormData): Promis
     await store().insert("talent_pool", { ...d, renewToken, consentAt: now.toISOString() }, { ref, expiresAt: addMonths(now, 12) });
     await logEvent("form_submitted", { form: "CR-09", ref });
     await Promise.all([
-      sendEmail(
-        {
-          to: d.email,
-          subject: `You are in our talent pool: ${ref}`,
-          text: `${greeting(d.name)}\n\nThank you for registering your interest. Your reference is ${ref}.\n\nWe will contact you when a role opens that matches what you chose. We keep your details for 12 months. To keep them for another 12 months, use this link at any time:\n${siteUrl()}/careers/talent-pool/renew?token=${renewToken}\n\nIf you do nothing, we delete your details after 12 months.${signature}`,
-        },
-        "CR-09 acknowledgement",
-        { toVisitor: true },
-      ),
-      sendEmail(
-        { to: inbox.people(), subject: `[${ref}] Talent pool registration`, text: `Reference: ${ref}\nRoutes: ${d.routes.join(", ")}\nAreas: ${d.areas.join(", ")}\nLocation: ${d.location ?? "-"}` },
-        "CR-09 owner alert",
-      ),
+      emit("talentpool.registered", {
+        to: { email: d.email },
+        data: { name: d.name, ref, renewUrl: `${siteUrl()}/careers/talent-pool/renew?token=${renewToken}` },
+        toVisitor: true,
+      }),
+      emit("talentpool.alert", {
+        to: { email: inbox.people() },
+        data: { subject: `[${ref}] Talent pool registration`, body: `Reference: ${ref}\nRoutes: ${d.routes.join(", ")}\nAreas: ${d.areas.join(", ")}\nLocation: ${d.location ?? "-"}` },
+      }),
     ]);
     return { status: "success", ref };
   } catch (err) {
@@ -182,15 +165,11 @@ export async function submitJobAlert(_prev: FormState, form: FormData): Promise<
     const unsubscribeToken = token();
     await store().insert("job_alert", { email, routes, unsubscribeToken, consentAt: new Date().toISOString() });
     await logEvent("form_submitted", { form: "CR-05 alert" });
-    await sendEmail(
-      {
-        to: email,
-        subject: "Job alerts from Nseya Group Construction",
-        text: `You will get an email when we open a new role of the type you chose.\n\nTo stop these emails at any time:\n${siteUrl()}/careers/alerts/unsubscribe?token=${unsubscribeToken}${signature}`,
-      },
-      "CR-05 alert confirmation",
-      { toVisitor: true },
-    );
+    await emit("jobalert.subscribed", {
+      to: { email },
+      data: { unsubscribeUrl: `${siteUrl()}/careers/alerts/unsubscribe?token=${unsubscribeToken}` },
+      toVisitor: true,
+    });
     return { status: "success", message: "Done. We will email you when a matching role opens." };
   } catch (err) {
     await logEvent("form_failed", { form: "CR-05", context: "CR-05", error: err instanceof Error ? err.name : "unknown" }, { alertOnRepeat: true });

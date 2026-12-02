@@ -1,11 +1,13 @@
 "use server";
 
 import { z } from "zod";
-import { greeting, inbox, sendEmail, signature } from "@/backend/forms/email";
+import { emit } from "@/backend/events/engine";
+import { inbox, plainLabel } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
 import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
 import { addYears, nextReference, store } from "@/backend/forms/store";
+import type { BrandCompany } from "@/shared/events/catalogue";
 import type { FormState } from "@/shared/forms/types";
 import { uploadErrorField } from "@/shared/forms/upload-rules";
 import { takeUpload, type StoredFile } from "@/backend/forms/uploads";
@@ -30,6 +32,8 @@ const enquirySchema = z.object({
   sourcePage: opt(200),
 });
 
+/** Email branding for the company the visitor chose. */
+const brandFor = (c: string): BrandCompany => (c === "consultancy" || c === "etablix" || c === "construction" ? c : "group");
 const companyName = { consultancy: "Nseya Consultancy", etablix: "ETABLIX", construction: "Nseya Construction", "not-sure": "Nseya Group Construction" };
 const companyInbox = (c: (typeof companyOptions)[number]) =>
   c === "consultancy" ? inbox.consultancy() : c === "etablix" ? inbox.etablix() : c === "construction" ? inbox.construction() : inbox.group();
@@ -70,41 +74,33 @@ export async function submitEnquiry(_prev: FormState, form: FormData): Promise<F
     await logEvent("form_submitted", { form: "FM-01", ref, company: d.company });
 
     await Promise.all([
-      sendEmail(
-        {
-          to: d.email,
-          subject: `Your enquiry is with us: ${ref}`,
-          text: `${greeting(d.name)}\n\nThank you — your enquiry is with us. A named director will reply by the end of the next working day. Your reference is ${ref}.\n\nIf you need to add anything, reply to this email and keep the reference in the subject line.${signature}`,
-        },
-        "FM-01 acknowledgement",
-        { toVisitor: true },
-      ),
-      sendEmail(
-        {
-          to: companyInbox(d.company),
-          replyTo: d.email,
+      emit("enquiry.received", { to: { email: d.email }, data: { name: d.name, ref }, company: brandFor(d.company), toVisitor: true }),
+      emit("enquiry.alert", {
+        to: { email: companyInbox(d.company) },
+        replyTo: d.email,
+        company: brandFor(d.company),
+        data: {
           subject: `[${ref}] ${enquiryTypeLabels[d.enquiryType]} – ${companyName[d.company]}`,
-          text: [
-            `Reference: ${ref}`,
-            `Company wanted: ${companyName[d.company]}`,
-            `Type: ${enquiryTypeLabels[d.enquiryType]}`,
-            `Name: ${d.name}`,
-            d.organisation && `Organisation: ${d.organisation}`,
-            `Email: ${d.email}`,
-            d.phone && `Phone: ${d.phone}`,
-            d.location && `Location: ${d.location}`,
-            d.budget && `Budget band: ${d.budget}`,
-            d.startDate && `Start date: ${d.startDate}`,
-            d.sourcePage && `Sent from page: ${d.sourcePage}`,
-            attachment && `Attachment: ${attachment.name} (stored privately, id ${attachment.id}, scan ${attachment.scan})`,
-            "",
-            d.message,
-          ]
-            .filter(Boolean)
-            .join("\n"),
+          body: [
+              `Reference: ${ref}`,
+              `Company wanted: ${companyName[d.company]}`,
+              `Type: ${enquiryTypeLabels[d.enquiryType]}`,
+              `Name: ${d.name}`,
+              d.organisation && `Organisation: ${d.organisation}`,
+              `Email: ${d.email}`,
+              d.phone && `Phone: ${d.phone}`,
+              d.location && `Location: ${d.location}`,
+              d.budget && `Budget band: ${d.budget}`,
+              d.startDate && `Start date: ${d.startDate}`,
+              d.sourcePage && `Sent from page: ${d.sourcePage}`,
+              attachment && `Attachment: ${attachment.name} (stored privately, id ${attachment.id}, scan ${attachment.scan})`,
+              "",
+              d.message,
+            ]
+              .filter(Boolean)
+              .join("\n"),
         },
-        "FM-01 owner alert",
-      ),
+      }),
     ]);
     return { status: "success", ref };
   } catch (err) {
@@ -128,8 +124,12 @@ export async function submitContact(_prev: FormState, form: FormData): Promise<F
     await store().insert("contact", { form: "FM-05", ...d }, { ref, expiresAt: addYears(new Date(), 2) });
     await logEvent("form_submitted", { form: "FM-05", ref });
     await Promise.all([
-      sendEmail({ to: d.email, subject: `We have your message: ${ref}`, text: `${greeting(d.name)}\n\nThank you for your message. Your reference number is ${ref}. We reply within one working day.${signature}` }, "FM-05 acknowledgement", { toVisitor: true }),
-      sendEmail({ to: inbox.group(), replyTo: d.email, subject: `[${ref}] General contact from ${d.name}`, text: `Reference: ${ref}\nName: ${d.name}\nEmail: ${d.email}\n\n${d.message}` }, "FM-05 owner alert"),
+      emit("contact.received", { to: { email: d.email }, data: { name: d.name, ref }, toVisitor: true }),
+      emit("contact.alert", {
+        to: { email: inbox.group() },
+        replyTo: d.email,
+        data: { subject: `[${ref}] General contact from ${plainLabel(d.name, "a visitor")}`, body: `Reference: ${ref}\nName: ${d.name}\nEmail: ${d.email}\n\n${d.message}` },
+      }),
     ]);
     return { status: "success", ref };
   } catch (err) {

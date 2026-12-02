@@ -16,7 +16,8 @@ function secret() {
   return "development-only-session-secret-not-for-production";
 }
 
-const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
+/** HMAC-SHA256 of a session payload with SESSION_SECRET (shared by the supplier and staff sessions). */
+export const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
 
 export const SESSION_COOKIE = "nseya_supplier";
 // Matches the cookies page: strictly necessary, 7 days or until sign out.
