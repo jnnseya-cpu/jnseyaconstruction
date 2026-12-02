@@ -99,7 +99,9 @@ export default function Privacy() {
 
       <h2 id="sharing">Who we share it with</h2>
       <p>
-        We use service providers who process data for us under contract: website hosting and database (Google Cloud, UK or EU region), email delivery,
+        {/* Providers as set up at go-live (Dec 2026). TO CONFIRM (Justin): the Neon database region, shown in the Neon console under Settings. */}
+        We use service providers who process data for us under contract: website hosting (Vercel, with processing in London), the database of
+        form submissions (Neon), private storage for files you upload (Amazon Web Services, London), email (Hostinger),
         spam protection (Cloudflare Turnstile) and, if you consent, analytics. Supplier records are kept in CONSTRUX, the group&apos;s project platform, and counts
         (not personal details) feed VERYX, our business dashboard. We do not sell personal data. Where a provider is outside the UK, we rely on UK adequacy
         regulations or the International Data Transfer Agreement.
