@@ -41,7 +41,7 @@
     "eslint-config-next": "^15.5.29",
     "server-only": "^0.0.1",
     "syllable": "^5.0.1",
-    "typescript": "5.9",
+    "typescript": "7.0",
     "vitest": "^5.1.2"
   },
   "overrides": {
