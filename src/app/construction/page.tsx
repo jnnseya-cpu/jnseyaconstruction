@@ -103,7 +103,10 @@ export default function ConstructionPage() {
           <div className="cards cards--2" style={{ marginTop: 20 }}>
             <div className="card" id="buildings">
               <h3>Buildings</h3>
-              <p>Home improvement for private homeowners — extensions, conversions and new builds — through to estates, schools, health and commercial mixed-use; heating, ventilation and electrical upgrades.</p>
+              <p>
+                For homeowners: quality extensions, loft and garage conversions, and new builds, with a fixed-price quote and a named manager. For clients: refurbishments;
+                heating, ventilation and electrical upgrades; new homes and estates; schools, health and commercial mixed-use.
+              </p>
               <ServiceAnchors services={pick(buildingsSlugs)} companyName={company.name} />
               <p className="small">
                 Home renovations, extensions and lofts are on <ExternalLink href={group.legacyResidentialUrl} className="">jnseya.co.uk</ExternalLink> until
