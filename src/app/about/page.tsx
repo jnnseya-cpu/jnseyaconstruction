@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { zeroHarm } from "@/shared/content/commitments";
+import { lean, zeroHarm } from "@/shared/content/commitments";
 import Link from "next/link";
 import styles from "@/frontend/components/home/about.module.css";
 import { legalEntityName, structureCompanies } from "@/frontend/components/home/structureData";
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
 
 const values = [
   zeroHarm,
+  { title: "Lean.", text: `${lean.lines[1]} ${lean.lines[2]} ${lean.lines[0]}` },
   { title: "Certainty.", text: "We promise what we can measure, and we measure what we promise." },
   { title: "Openness.", text: "You see the same numbers we see, every week." },
   {

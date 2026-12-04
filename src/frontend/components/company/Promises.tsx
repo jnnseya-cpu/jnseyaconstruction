@@ -1,5 +1,5 @@
 import styles from "@/frontend/components/home/home.module.css";
-import { commitments, reasons, zeroHarm } from "@/shared/content/commitments";
+import { commitments, lean, reasons, zeroHarm } from "@/shared/content/commitments";
 
 /** Four reasons to choose us (spec 7b: every company page, in this order). */
 export function Reasons({ title = "Why clients choose us" }: { title?: string }) {
@@ -21,7 +21,7 @@ export function Reasons({ title = "Why clients choose us" }: { title?: string })
   );
 }
 
-/** The six published commitments (spec 7b: every company page), then the group's Zero Harm policy. */
+/** The six published commitments (spec 7b: every company page), then "Lean is the way" and the Zero Harm policy. */
 export function Commitments() {
   return (
     <section className="section section--dark drawing-grid" aria-labelledby="promises-title">
@@ -33,6 +33,9 @@ export function Commitments() {
             <li key={b} data-reveal>{a}<strong>{b}</strong>{c}</li>
           ))}
         </ul>
+        <p className={styles.zeroHarm} data-reveal>
+          <strong>{lean.title}</strong> {lean.lines.join(" ")}
+        </p>
         <p className={styles.zeroHarm} data-reveal>
           <strong>{zeroHarm.title}</strong> {zeroHarm.text}
         </p>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLegalEntity } from "@/shared/cms";
+import { lean } from "@/shared/content/commitments";
 import { contact, group } from "@/shared/content/settings";
 import type { CompanyId } from "@/shared/content/types";
 import Image from "next/image";
@@ -108,6 +109,9 @@ export function Footer() {
             <NewsletterForm />
           </div>
         </div>
+        <p className="footer-line">
+          <strong>{lean.title}</strong> {lean.lines[0]}
+        </p>
         <p className="footer-line">
           <strong>{group.promise}</strong> <span aria-hidden="true">—</span> Nseya Consultancy · ETABLIX · Nseya Construction
         </p>

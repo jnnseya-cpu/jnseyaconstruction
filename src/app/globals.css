@@ -500,6 +500,7 @@ p a, li a, dd a, .newsletter__consent a, .choice a { text-decoration: underline;
 .footer-line { border-top: 1px solid var(--line-dark); margin: 0; max-width: none; padding: 20px 0; font-size: var(--fs-small); color: rgba(255,255,255,0.86); }
 .footer-line strong { color: var(--white); }
 .footer-line + .legal-entity { border-top: 0; padding-top: 0; }
+.footer-line + .footer-line { border-top: 0; padding-top: 0; }
 
 /* Service list (company pages) */
 .service-list { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--navy); }

@@ -26,6 +26,22 @@ export const zeroHarm = {
   text: "Everyone who works on, visits or lives next to our sites goes home unharmed. One policy across Nseya Consultancy, ETABLIX and Nseya Construction, and for every subcontractor we appoint.",
 };
 
+/**
+ * "Lean is the way": the group's philosophy on every page (spec section 7b,
+ * revision of 4 Dec 2026). The three approved lines, word for word. Never
+ * publish margin percentages, day rates for build roles or the internal
+ * pricing model: those stay in the BD plan.
+ * Shown in the footer (every page), under the promises and on About.
+ */
+export const lean = {
+  title: "Lean is the way.",
+  lines: [
+    "Priced from real quotes, with one margin and nothing padded.",
+    "Small senior teams, controlled live every week.",
+    "You pay for the work, not for layers of management.",
+  ],
+};
+
 /** [before, bold, after] */
 export const commitments: [string, string, string][] = [
   ["A reply within ", "one working day", "."],
