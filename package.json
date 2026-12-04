@@ -38,7 +38,7 @@
     "@types/react-dom": "^19.3.0",
     "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
+    "eslint-config-next": "^16.4.6",
     "server-only": "^0.0.1",
     "syllable": "^5.0.1",
     "typescript": "5.9",
