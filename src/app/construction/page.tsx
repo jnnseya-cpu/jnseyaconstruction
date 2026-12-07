@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PowerReadiness } from "@/frontend/components/modules/PowerReadiness";
 import { CapabilityCard, CrossLinks, EnquirySection, ExternalLink } from "@/frontend/components/company/CompanyBlocks";
 import { CompanyDrawing } from "@/frontend/components/company/CompanyDrawing";
 import { JsonLd } from "@/frontend/components/JsonLd";
@@ -213,6 +214,9 @@ export default function ConstructionPage() {
           </div>
         </div>
       </section>
+
+      {/* Power-sector offer (spec 7b, 7 Dec 2026) */}
+      <PowerReadiness company="construction" />
 
       <section className="section" id="bim" aria-labelledby="bim-title">
         <div className="container grid">

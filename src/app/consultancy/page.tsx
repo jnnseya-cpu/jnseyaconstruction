@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PowerReadiness } from "@/frontend/components/modules/PowerReadiness";
 import { CapabilityCard, CrossLinks, EnquirySection, SectorsServed } from "@/frontend/components/company/CompanyBlocks";
 import { CompanyDrawing } from "@/frontend/components/company/CompanyDrawing";
 import { JsonLd } from "@/frontend/components/JsonLd";
@@ -136,6 +137,9 @@ export default function ConsultancyPage() {
           <LandToHandover />
         </div>
       </section>
+
+      {/* Power-sector offer (spec 7b, 7 Dec 2026) */}
+      <PowerReadiness company="consultancy" />
 
       {/* Why our advice is different */}
       <section className="section section--dark drawing-grid" aria-labelledby="different-title">

@@ -1,0 +1,35 @@
+.ladder { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--navy); counter-reset: step; }
+.ladder > li { margin: 0; padding: 18px 16px 20px 0; position: relative; counter-increment: step; }
+.ladder > li + li { padding-left: 16px; border-left: 1px solid var(--line); }
+.ladder > li::before { content: counter(step, decimal-leading-zero); display: block; font: 500 0.75rem var(--font-mono); color: var(--ink-2); margin-bottom: 8px; }
+.ladder > li:first-child::after { content: ""; position: absolute; top: -3px; left: 0; right: 16px; height: 4px; background: var(--accent); }
+.ladder h4 { font-size: 1.0625rem; margin: 0 0 6px; }
+.ladder p { font-size: var(--fs-small); color: var(--ink-2); margin: 0; }
+.start { font: 500 0.6875rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-text); display: block; margin-bottom: 6px; }
+
+/* Five technical controls feeding one signed handover. */
+.controls { margin-top: 40px; }
+.controlsGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 1.1fr; gap: 12px; align-items: stretch; }
+.controlList { display: contents; list-style: none; margin: 0; padding: 0; }
+.control { margin: 0; border: 1px solid var(--line); border-top: 4px solid var(--accent); background: var(--white); padding: 14px 14px 16px; position: relative; }
+.control h4 { font-size: 1rem; margin: 0 0 6px; }
+.control p { font-size: var(--fs-small); color: var(--ink-2); margin: 0; }
+.code { font: 500 0.6875rem var(--font-mono); letter-spacing: 0.06em; color: var(--accent-text); display: block; margin-bottom: 6px; }
+.handover { background: var(--navy); color: var(--white); padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+.handover strong { font-size: 1.0625rem; }
+.handover span { font-size: var(--fs-small); color: rgba(255, 255, 255, 0.86); margin-top: 6px; }
+.handover::before { content: "→"; position: absolute; left: -12px; top: 50%; transform: translate(-50%, -50%); color: var(--ink-2); font-size: 1rem; }
+
+@media (max-width: 1000px) {
+  .ladder { grid-template-columns: 1fr 1fr; }
+  .ladder > li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .controlsGrid { grid-template-columns: 1fr 1fr; }
+  .handover { grid-column: 1 / -1; }
+  .handover::before { content: "↓"; left: 50%; top: -12px; transform: translate(-50%, -50%); }
+}
+@media (max-width: 560px) {
+  .ladder { grid-template-columns: 1fr; }
+  .ladder > li, .ladder > li + li, .ladder > li:nth-child(3) { padding: 16px 0 16px 20px; border-left: 4px solid var(--accent); }
+  .ladder > li:first-child::after { display: none; }
+  .controlsGrid { grid-template-columns: 1fr; }
+}
