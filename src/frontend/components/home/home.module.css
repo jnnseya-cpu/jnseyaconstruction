@@ -67,5 +67,6 @@
 .promises li { margin: 0; padding: 16px 0 16px 48px; border-bottom: 1px solid var(--line-dark); position: relative; counter-increment: pr; color: rgba(255,255,255,0.9); }
 .zeroHarm { margin: 32px 0 0; padding: 16px 20px; border-left: 4px solid var(--accent-on-dark); background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.92); max-width: 72ch; }
 .zeroHarm strong { color: #fff; }
+.zeroHarm a { color: #fff; text-decoration: underline; text-underline-offset: 0.18em; white-space: nowrap; }
 .promises li::before { content: counter(pr, decimal-leading-zero); position: absolute; left: 0; top: 16px; font: 500 0.875rem var(--font-mono); color: var(--accent-on-dark); }
 .promises strong { color: var(--white); }

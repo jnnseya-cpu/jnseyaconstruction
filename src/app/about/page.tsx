@@ -103,6 +103,7 @@ export default function AboutPage() {
         <div className="container btn-row" style={{ marginTop: 32 }}>
           <Link className="btn" href="/contact">Work with us</Link>
           <Link className="btn btn--ghost" href="/careers">Join us</Link>
+          <Link className="btn btn--ghost" href="/about/zero-harm">Our Zero Harm rules</Link>
         </div>
       </section>
 

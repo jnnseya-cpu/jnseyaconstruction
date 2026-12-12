@@ -3,7 +3,7 @@
 .ladder > li + li { padding-left: 16px; border-left: 1px solid var(--line); }
 .ladder > li::before { content: counter(step, decimal-leading-zero); display: block; font: 500 0.75rem var(--font-mono); color: var(--ink-2); margin-bottom: 8px; }
 .ladder > li:first-child::after { content: ""; position: absolute; top: -3px; left: 0; right: 16px; height: 4px; background: var(--accent); }
-.ladder h4 { font-size: 1.0625rem; margin: 0 0 6px; }
+.ladder h3, .ladder h4 { font-size: 1.0625rem; margin: 0 0 6px; }
 .ladder p { font-size: var(--fs-small); color: var(--ink-2); margin: 0; }
 .start { font: 500 0.6875rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-text); display: block; margin-bottom: 6px; }
 

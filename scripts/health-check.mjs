@@ -64,7 +64,7 @@ try {
 }
 
 // Other domains must end on the canonical address over HTTPS.
-const REDIRECTS = host === "www.nseyagroup.com" ? ["https://nseyagroup.com/", "http://nseyagroup.com/", "http://www.nseyagroup.com/", "https://nseyagroup.co.uk/", "https://nseya.uk/", "https://nseyagroupe.com/"] : [];
+const REDIRECTS = host === "www.nseyagroup.com" ? ["https://nseyagroup.com/", "http://nseyagroup.com/", "http://www.nseyagroup.com/", "https://nseyagroup.co.uk/", "https://nseya.uk/"] : [];
 for (const from of REDIRECTS) {
   try {
     const { res } = await get(from);

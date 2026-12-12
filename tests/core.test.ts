@@ -72,7 +72,7 @@ describe("live domain", () => {
     expect(domains.canonical).toBe("www.nseyagroup.com");
     expect(contact.email).toBe("contact@nseyagroup.com");
   });
-  it.each(["nseyagroup.com", "nseyagroup.co.uk", "nseya.uk", "www.nseyagroupe.com"])("redirects %s to www.nseyagroup.com with the path", (host) => {
+  it.each(["nseyagroup.com", "nseyagroup.co.uk", "nseya.uk", "www.nseya.uk"])("redirects %s to www.nseyagroup.com with the path", (host) => {
     const res = middleware(new NextRequest(`https://${host}/careers?x=1`, { headers: { host } }));
     expect(res.status).toBe(301);
     expect(res.headers.get("location")).toBe("https://www.nseyagroup.com/careers?x=1");

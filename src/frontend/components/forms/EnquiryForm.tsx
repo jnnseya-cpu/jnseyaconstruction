@@ -16,8 +16,12 @@ const budgetLabels: Record<(typeof budgetBands)[number], string> = {
   unknown: "Not known yet",
 };
 
-/** FM-01 Project enquiry. `company` pre-selects the company (PG-03 acceptance criterion). */
-export function EnquiryForm({ company, enquiryType, sourcePage }: { company?: string; enquiryType?: string; sourcePage: string }) {
+/**
+ * FM-01 Project enquiry. `company` pre-selects the company (PG-03 acceptance criterion).
+ * `types` shows a short, visible choice of enquiry types instead of the full list
+ * (the Energy page: "A grid connection" and "Energy project", spec 5e).
+ */
+export function EnquiryForm({ company, enquiryType, sourcePage, types }: { company?: string; enquiryType?: string; sourcePage: string; types?: (typeof enquiryTypes)[number][] }) {
   const [state, dispatch] = useActionState(submitEnquiry, initialFormState);
   const { onSubmit, uploadStatus } = useDirectUploads(dispatch);
   if (state.status === "success") {
@@ -47,13 +51,18 @@ export function EnquiryForm({ company, enquiryType, sourcePage }: { company?: st
           { value: "not-sure", label: "Not sure" },
         ]}
       />
+      {types && (
+        <ChoiceGroup name="enquiryType" label="What is it about?" state={state} defaultValue={enquiryType} columns options={types.map((t) => ({ value: t, label: enquiryTypeLabels[t] }))} />
+      )}
       <TextArea name="message" label="About your project" required state={state} />
-      <details className="more-detail" open={!!enquiryType || state.status === "error"}>
+      <details className="more-detail" open={(!!enquiryType && !types) || state.status === "error"}>
         <summary>Add more detail (optional)</summary>
         <div className="form">
           <TextField name="organisation" label="Organisation" autoComplete="organization" state={state} />
-          <SelectField name="enquiryType" label="What is it about?" state={state} defaultValue={enquiryType} placeholder="A project I want to discuss"
-            options={enquiryTypes.filter((t) => t !== "project").map((t) => ({ value: t, label: enquiryTypeLabels[t] }))} />
+          {!types && (
+            <SelectField name="enquiryType" label="What is it about?" state={state} defaultValue={enquiryType} placeholder="A project I want to discuss"
+              options={enquiryTypes.filter((t) => t !== "project").map((t) => ({ value: t, label: enquiryTypeLabels[t] }))} />
+          )}
           <div className="form-row">
             <TextField name="location" label="Project location" hint="Town or postcode" state={state} />
             <SelectField name="budget" label="Budget band" state={state} placeholder="Choose a band" options={budgetBands.map((b) => ({ value: b, label: budgetLabels[b] }))} />

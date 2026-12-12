@@ -32,7 +32,7 @@ export const office = {
  */
 export const domains = {
   canonical: "www.nseyagroup.com",
-  redirects: ["nseyagroup.com", "nseyagroup.co.uk", "www.nseyagroup.co.uk", "nseya.uk", "www.nseya.uk", "nseyagroupe.com", "www.nseyagroupe.com"],
+  redirects: ["nseyagroup.com", "nseyagroup.co.uk", "www.nseyagroup.co.uk", "nseya.uk", "www.nseya.uk"],
 };
 
 /** Group mailboxes on the group domain (D1). Inbox routing in .env can override each. */

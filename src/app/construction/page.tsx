@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PowerReadiness } from "@/frontend/components/modules/PowerReadiness";
+import { SpecialistCapabilities } from "@/frontend/components/modules/SpecialistCapabilities";
 import { CapabilityCard, CrossLinks, EnquirySection, ExternalLink } from "@/frontend/components/company/CompanyBlocks";
 import { CompanyDrawing } from "@/frontend/components/company/CompanyDrawing";
 import { JsonLd } from "@/frontend/components/JsonLd";
@@ -195,7 +196,7 @@ export default function ConstructionPage() {
       </section>
 
       {/* Power and digital */}
-      <section className="section section--dark drawing-grid" aria-labelledby="power-title">
+      <section className="section section--dark drawing-grid" id="power" aria-labelledby="power-title">
         <div className="container grid">
           <div className="span-7">
             <p className="label">Power and digital</p>
@@ -217,6 +218,9 @@ export default function ConstructionPage() {
 
       {/* Power-sector offer (spec 7b, 7 Dec 2026) */}
       <PowerReadiness company="construction" />
+
+      {/* Specialist capabilities (spec 5f) */}
+      <SpecialistCapabilities />
 
       <section className="section" id="bim" aria-labelledby="bim-title">
         <div className="container grid">

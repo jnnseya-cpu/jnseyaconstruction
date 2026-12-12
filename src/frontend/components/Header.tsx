@@ -26,6 +26,12 @@ const mainNav = [
   { href: "/suppliers", label: "Suppliers" },
 ];
 
+/** Sectors menu (spec 5e): Energy first; Housing and Public buildings follow later. */
+const sectorsMenu = [
+  { href: "/sectors/energy", label: "Energy", note: "Substations, cables, renewables, storage" },
+  { href: "/services", label: "All sectors and services", note: "By company and sector" },
+];
+
 const buyersMenu = [
   { href: "/services", label: "All services", note: "By company and sector" },
   { href: "/suppliers/code-and-policies", label: "Policies and supplier code", note: "Versions and review dates" },
@@ -39,10 +45,15 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const buyersRef = useRef<HTMLDetailsElement>(null);
+  const sectorsRef = useRef<HTMLDetailsElement>(null);
+  const closeMenus = () => {
+    buyersRef.current?.removeAttribute("open");
+    sectorsRef.current?.removeAttribute("open");
+  };
 
   useEffect(() => {
     setOpen(false);
-    buyersRef.current?.removeAttribute("open");
+    closeMenus();
   }, [pathname]);
 
   useEffect(() => {
@@ -56,7 +67,7 @@ export function Header() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
-        buyersRef.current?.removeAttribute("open");
+        closeMenus();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -112,7 +123,20 @@ export function Header() {
                 </li>
               ))}
               <li>
-                <details className="buyers-menu" ref={buyersRef}>
+                <details className="buyers-menu" ref={sectorsRef} onToggle={(e) => e.currentTarget.open && buyersRef.current?.removeAttribute("open")}>
+                  <summary className="nav__link" aria-current={pathname.startsWith("/sectors") ? "page" : undefined}>Sectors</summary>
+                  <div className="buyers-menu__panel">
+                    {sectorsMenu.map((b) => (
+                      <Link key={b.href} href={b.href}>
+                        {b.label}
+                        <span className="mono">{b.note}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+              </li>
+              <li>
+                <details className="buyers-menu" ref={buyersRef} onToggle={(e) => e.currentTarget.open && sectorsRef.current?.removeAttribute("open")}>
                   <summary className="nav__link">For buyers</summary>
                   <div className="buyers-menu__panel">
                     {buyersMenu.map((b) => (

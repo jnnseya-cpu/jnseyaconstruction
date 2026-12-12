@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "@/frontend/components/home/home.module.css";
 import { commitments, lean, reasons, zeroHarm } from "@/shared/content/commitments";
 
@@ -37,7 +38,7 @@ export function Commitments() {
           <strong>{lean.title}</strong> {lean.lines.join(" ")}
         </p>
         <p className={styles.zeroHarm} data-reveal>
-          <strong>{zeroHarm.title}</strong> {zeroHarm.text}
+          <strong>{zeroHarm.title}</strong> {zeroHarm.text} <Link href="/about/zero-harm">Our four rules</Link>
         </p>
       </div>
     </section>

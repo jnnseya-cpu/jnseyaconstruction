@@ -16,7 +16,7 @@ Optional Outlook rules on contact@: mail to careers@ → "Careers"; to suppliers
 
 Hostinger's own email check ("Email domain DNS settings") shows MX, SPF, DKIM and DMARC; all four were passing on 27 Nov 2026. Keep **one** SPF record only (currently `v=spf1 include:_spf.mail.hostinger.com ~all`). Add any other sending service to that same record, never as a second `v=spf1` record.
 
-The other group domains (nseyagroup.co.uk, nseya.uk, nseyagroupe.com) send no email: give each a TXT `v=spf1 -all` at `@` and a TXT `v=DMARC1; p=reject` at `_dmarc`, so nobody can send mail pretending to be them.
+The other group domains (nseyagroup.co.uk, nseya.uk) send no email: give each a TXT `v=spf1 -all` at `@` and a TXT `v=DMARC1; p=reject` at `_dmarc`, so nobody can send mail pretending to be them.
 
 ## 3. The website's own emails
 

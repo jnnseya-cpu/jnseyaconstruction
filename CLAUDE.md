@@ -11,7 +11,7 @@ Every page follows sections 5 to 9 of the *Nseya Group Construction — Website 
 - Email and notifications: every message goes through the event engine (`emit()`, `docs/communications.md`); email via SMTP (`SMTP_URL`), dev writes to `storage/outbox`. Staff dashboard at `/admin/communications` (allow-listed email sign-in, `ADMIN_EMAILS`).
 - Security and monitoring: `docs/security.md` (defences, rate limits, export secret, automated checks and auto-fix workflow).
 - Hosting: Vercel Pro, functions in London (`lhr1`, `vercel.json`), PostgreSQL and the upload bucket in London. Daily job by Vercel Cron. Setup: `docs/deploy-vercel.md`.
-- Live address: https://www.nseyagroup.com. nseyagroup.com, nseyagroup.co.uk, nseya.uk and nseyagroupe.com 301 to it (`src/middleware.ts`, list in `src/shared/content/settings.ts`). Main contact email: contact@nseyagroup.com (Microsoft 365). careers@ and suppliers@ are aliases into the contact@ inbox; justin@ is a separate mailbox for alerts. Site emails go through a transactional SMTP service: `docs/email-setup.md`.
+- Live address: https://www.nseyagroup.com. nseyagroup.com, nseyagroup.co.uk and nseya.uk 301 to it (`src/middleware.ts`, list in `src/shared/content/settings.ts`). Main contact email: contact@nseyagroup.com (Microsoft 365). careers@ and suppliers@ are aliases into the contact@ inbox; justin@ is a separate mailbox for alerts. Site emails go through a transactional SMTP service: `docs/email-setup.md`.
 
 ## Brand tokens (section 3) — `src/app/globals.css`
 Navy #0E2A3B base; Teal #1BA996 (group, Consultancy); Amber #F2A20C (ETABLIX); Cobalt #1E5AA8 (Construction); Slate #5B6770; Concrete #E6E8EA; White.

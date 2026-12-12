@@ -9,7 +9,7 @@
  */
 
 /** Domains that are really ours, and the group's other sites. */
-const OWN_DOMAINS = new Set(["nseyagroup.com", "nseyagroup.co.uk", "nseya.uk", "nseyagroupe.com", "etablix.com", "jnseya.co.uk"]);
+const OWN_DOMAINS = new Set(["nseyagroup.com", "nseyagroup.co.uk", "nseya.uk", "etablix.com", "jnseya.co.uk"]);
 
 const SEO_PITCH =
   /search index|google'?s index|index(?:ed|ing)? (?:your|the) (?:site|website|domain)|seo (?:service|package|expert|agency|ranking|audit|optimi[sz]ation)|backlinks?|first page of google|rank(?:ing)? (?:higher|on google|#?1 on)|submit (?:your |the )?(?:site|website|domain|url)|search engine (?:submission|registration)|domain (?:listing|registration notice|renewal notice)|guest post/i;

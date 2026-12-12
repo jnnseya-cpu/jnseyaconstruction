@@ -30,6 +30,8 @@ const columns: { title: string; links: { href: string; label: string; external?:
       { href: "/etablix", label: "ETABLIX" },
       { href: "https://etablix.com", label: "etablix.com", external: true },
       { href: "/construction", label: "Nseya Construction" },
+      { href: "/sectors/energy", label: "Energy" },
+      { href: "/construction#capabilities", label: "Specialist capabilities" },
       { href: "/services", label: "All services" },
     ],
   },
@@ -47,6 +49,7 @@ const columns: { title: string; links: { href: string; label: string; external?:
     title: "For buyers",
     links: [
       { href: "/about", label: "About the group" },
+      { href: "/about/zero-harm", label: "Zero Harm" },
       { href: "/about#company-details", label: "Company details" },
       { href: "/suppliers/code-and-policies", label: "Policies and supplier code" },
       { href: "/contact", label: "Contact" },

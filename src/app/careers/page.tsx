@@ -84,11 +84,16 @@ export default function CareersPage() {
             <p className="label">What you get</p>
             <h2>What you get</h2>
           </div>
-          <ul className="span-8 tick-list" style={{ fontSize: "1.125rem" }}>
-            {getList.map(([b, t]) => (
-              <li key={b}><strong>{b}</strong>{t}</li>
-            ))}
-          </ul>
+          <div className="span-8">
+            <ul className="tick-list" style={{ fontSize: "1.125rem" }}>
+              {getList.map(([b, t]) => (
+                <li key={b}><strong>{b}</strong>{t}</li>
+              ))}
+            </ul>
+            <p style={{ marginTop: 16 }}>
+              <strong>Everyone home safe and well, every day.</strong> <Link className="link-arrow" href="/about/zero-harm">Our Zero Harm rules</Link>
+            </p>
+          </div>
         </div>
       </section>
 

@@ -84,6 +84,10 @@ export default function SuppliersPage() {
               Safe, competent people. Insurance in date. Honest pricing. And every job run in the project&apos;s platform —
               CONSTRUX or VERYX — because that&apos;s how we pay quickly and prove quality to our clients.
             </p>
+            <p>
+              The same four Zero Harm rules apply to everyone on our sites, whoever they work for.{" "}
+              <Link className="link-arrow" href="/about/zero-harm">Read the rules</Link>
+            </p>
           </div>
         </div>
       </section>

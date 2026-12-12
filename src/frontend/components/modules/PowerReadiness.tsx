@@ -25,6 +25,22 @@ const controls = [
   { name: "Programme and change", text: "One live programme; every change priced and agreed in writing before it is built." },
 ];
 
+/** The four-stage ladder (readiness review, preconstruction, package, programme call-offs). Also used on the Energy page. */
+export function ReadinessLadder({ headingLevel = 4 }: { headingLevel?: 3 | 4 }) {
+  const H = headingLevel === 3 ? "h3" : "h4";
+  return (
+    <ol className={styles.ladder}>
+      {ladder.map((s, i) => (
+        <li key={s.name}>
+          {i === 0 && <span className={styles.start}>Start here</span>}
+          <H>{s.name}</H>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function PowerReadiness({ company, id = "readiness" }: { company: "construction" | "consultancy"; id?: string }) {
   return (
     <section className="section" id={id} aria-labelledby={`${id}-title`}>
@@ -37,15 +53,7 @@ export function PowerReadiness({ company, id = "readiness" }: { company: "constr
         </p>
 
         <h3 style={{ marginTop: 32 }}>One ladder, one step at a time</h3>
-        <ol className={styles.ladder}>
-          {ladder.map((s, i) => (
-            <li key={s.name}>
-              {i === 0 && <span className={styles.start}>Start here</span>}
-              <h4>{s.name}</h4>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
+        <ReadinessLadder />
 
         <div className={styles.controls}>
           <h3>Five technical controls</h3>

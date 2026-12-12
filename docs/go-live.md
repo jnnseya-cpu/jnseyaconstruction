@@ -25,7 +25,7 @@ Work top to bottom. Steps 1 to 6 make a working site on a Vercel address; steps 
 
 ## Domain
 
-8. In Vercel → Domains add `www.nseyagroup.com` (primary) and `nseyagroup.com`, `nseyagroup.co.uk`, `nseya.uk`, `nseyagroupe.com` (redirect to www). DNS for nseyagroup.com is managed in Vercel; keep the Hostinger email records (MX, SPF, DKIM, DMARC). HTTPS is issued automatically within minutes of DNS updating.
+8. In Vercel → Domains add `www.nseyagroup.com` (primary) and `nseyagroup.com`, `nseyagroup.co.uk`, `nseya.uk` (redirect to www). DNS for nseyagroup.com is managed in Vercel; keep the Hostinger email records (MX, SPF, DKIM, DMARC). HTTPS is issued automatically within minutes of DNS updating.
 
 ## Strongly recommended on day one
 

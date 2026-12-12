@@ -46,7 +46,7 @@ Layout:
 
 ## 3. Domains
 
-In the Vercel project add `www.nseyagroup.com` as the primary domain, and add `nseyagroup.com`, `nseyagroup.co.uk`, `nseya.uk` and `nseyagroupe.com` (and their `www` hosts) set to redirect (308) to `www.nseyagroup.com`. `src/middleware.ts` also redirects them with a 301 if they reach the app.
+In the Vercel project add `www.nseyagroup.com` as the primary domain, and add `nseyagroup.com`, `nseyagroup.co.uk` and `nseya.uk` (and their `www` hosts) set to redirect (308) to `www.nseyagroup.com`. `src/middleware.ts` also redirects them with a 301 if they reach the app.
 
 DNS at the registrar: the records Vercel shows for each domain (an `A` record for the apex and a `CNAME` for `www`). Keep the MX, SPF, DKIM and DMARC records for email.
 

@@ -3,7 +3,7 @@ import { domains } from "@/shared/content/settings";
 
 /**
  * 301 redirects from nseyagroup.com and the group's other domains
- * (nseyagroup.co.uk, nseya.uk, nseyagroupe.com) to https://www.nseyagroup.com, keeping the
+ * (nseyagroup.co.uk, nseya.uk; nseyagroupe.com dropped in the spec of 12 Dec 2026) to https://www.nseyagroup.com, keeping the
  * path and query (decision D1). These can also be set at the load balancer;
  * this keeps them working if DNS points the extra domains at the app.
  */

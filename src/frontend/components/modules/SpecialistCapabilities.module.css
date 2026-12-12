@@ -1,0 +1,10 @@
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; margin-top: 28px; }
+.group { border: 1px solid var(--line); background: var(--concrete); padding: 20px; }
+.groupLead { border: 2px solid var(--accent); background: var(--accent-tint, #eef5fb); }
+.group h3 { font-size: 1.125rem; margin: 0 0 14px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.panel { background: var(--white); border: 1px solid var(--line); padding: 14px 16px; }
+.panel h4 { font-size: 1.0625rem; margin: 0 0 6px; }
+.panel p { margin: 0; font-size: var(--fs-small); }
+.who { display: block; margin-top: 8px; font: 500 0.75rem var(--font-mono); letter-spacing: 0.02em; color: var(--ink-2); }
+.note { margin-top: 20px; color: var(--ink-2); }
