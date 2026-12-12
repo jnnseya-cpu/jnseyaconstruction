@@ -38,6 +38,12 @@ export function StartApplication() {
           <p><Link className="link-arrow" href={`/suppliers/apply?resume=${encodeURIComponent(saved)}`}>Continue your application</Link></p>
         </div>
       )}
+      {state.status === "success" ? (
+        <div className="notice" role="status">
+          <p><strong>{state.message}</strong></p>
+          <p>No email? Check your junk folder, or <Link href="/suppliers/apply">try again</Link> with the right address.</p>
+        </div>
+      ) : (
       <form action={action} className="form" noValidate>
         <ErrorSummary state={state} />
         <Honeypot />
@@ -47,6 +53,7 @@ export function StartApplication() {
         <Turnstile />
         <div><SubmitButton pendingText="Starting…">Start application</SubmitButton></div>
       </form>
+      )}
     </>
   );
 }

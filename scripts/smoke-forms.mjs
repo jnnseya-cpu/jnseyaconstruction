@@ -66,7 +66,8 @@ const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); c
   const cons = p.locator('input[name="consent"]'); if (await cons.count()) await cons.first().check();
   await p.getByRole("button", { name: "Start application" }).click();
   await p.waitForTimeout(2500);
-  check("Supplier application start (redirect to step 1 with resume link)", /resume=/.test(p.url()), p.url().replace(/resume=[^&]+/, "resume=…"));
+  // The resume link is emailed only (proves the address); the page says so.
+  check("Supplier application start (link emailed, not shown)", /Check your email/.test(await p.content()) && !/resume=/.test(p.url()), p.url().replace(/resume=[^&]+/, "resume=…"));
 
   // Job application with CV (direct upload)
   await p.goto(`${BASE}/careers/vacancies/trainee-document-controller-2027/apply`);

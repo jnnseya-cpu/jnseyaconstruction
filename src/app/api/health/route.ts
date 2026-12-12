@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { usesS3 } from "@/backend/forms/blob";
 import { store } from "@/backend/forms/store";
@@ -7,10 +8,20 @@ export const dynamic = "force-dynamic";
 
 /**
  * Health check for the scheduled monitor (.github/workflows/site-health.yml).
- * Says only whether each dependency answers: no versions, hosts, counts or errors,
- * so it gives an attacker nothing to work with.
+ * The public answer is only "ok" or "degraded". Which part is down (for example
+ * that the human check is off) is shown only with `Authorization: Bearer
+ * HEALTH_TOKEN` (32+ characters, its own secret, never the cron secret).
+ * No versions, hosts, counts or errors either way.
  */
-export async function GET() {
+function detailAllowed(header: string | null) {
+  const s = process.env.HEALTH_TOKEN;
+  if (!s || s.length < 32 || !header) return false;
+  const expected = Buffer.from(`Bearer ${s}`);
+  const got = Buffer.from(header);
+  return got.length === expected.length && timingSafeEqual(got, expected);
+}
+
+export async function GET(req: Request) {
   let database: "ok" | "down" = "ok";
   try {
     await store().findByRef("enquiry", "__health__");
@@ -22,8 +33,9 @@ export async function GET() {
   const spamCheck = turnstileEnabled() ? "configured" : "missing";
   const uploads = usesS3() ? "configured" : "missing";
   const ok = database === "ok" && email === "configured" && spamCheck === "configured" && uploads === "configured";
+  const status = ok ? "ok" : "degraded";
   return NextResponse.json(
-    { status: ok ? "ok" : "degraded", database, email, spamCheck, uploads },
+    detailAllowed(req.headers.get("authorization")) ? { status, database, email, spamCheck, uploads } : { status },
     { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { store } from "./store";
 import { promote, readObject, removeObject, signedPutUrl, sizeOf, writeObject } from "./blob";
 import { RECEIPT_PREFIX, checkUpload, contentTypeFor, extensionOf, uploadErrorField, type StoredFile, type UploadKind } from "@/shared/forms/upload-rules";
 
@@ -24,7 +25,8 @@ interface Ticket {
   exp: number;
 }
 
-const TICKET_TTL_MS = 60 * 60 * 1000;
+/** Matches the signed upload URL (15 minutes). */
+const TICKET_TTL_MS = 15 * 60 * 1000;
 
 function secret() {
   const s = process.env.UPLOAD_SECRET || process.env.SESSION_SECRET;
@@ -33,7 +35,8 @@ function secret() {
   return "development-only-upload-secret";
 }
 
-const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
+/** Purpose-bound: a receipt MAC can never be confused with another signature made with the same secret. */
+const sign = (payload: string) => createHmac("sha256", secret()).update(`upload-receipt|${payload}`).digest("base64url");
 
 export function encodeTicket(t: Ticket): string {
   const payload = Buffer.from(JSON.stringify(t)).toString("base64url");
@@ -80,14 +83,21 @@ export function signatureMatches(ext: string, buf: Buffer) {
 /**
  * Virus scan hook. Set CLAMAV_URL to a ClamAV REST scanner in production;
  * until then files stay "pending" and staff do not open them until scanned.
+ * Fails closed: only an explicit "not infected" answer counts as clean. An
+ * error, a timeout or an answer in an unknown shape leaves the file "pending".
+ * Accepted answers: { infected: boolean } or { data: { result: [{ is_infected: boolean }] } }.
  */
-async function scan(buf: Buffer): Promise<"clean" | "pending" | "infected"> {
+export async function scan(buf: Buffer, fetcher: typeof fetch = fetch): Promise<"clean" | "pending" | "infected"> {
   const url = process.env.CLAMAV_URL;
   if (!url) return "pending";
   try {
-    const res = await fetch(url, { method: "POST", body: new Uint8Array(buf), headers: { "content-type": "application/octet-stream" } });
-    const json = (await res.json()) as { infected?: boolean };
-    return json.infected ? "infected" : "clean";
+    const res = await fetcher(url, { method: "POST", body: new Uint8Array(buf), headers: { "content-type": "application/octet-stream" }, signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) return "pending";
+    const json = (await res.json()) as { infected?: unknown; data?: { result?: { is_infected?: unknown }[] } };
+    const verdicts =
+      typeof json.infected === "boolean" ? [json.infected] : Array.isArray(json.data?.result) ? json.data.result.map((r) => r?.is_infected) : [];
+    if (!verdicts.length || verdicts.some((v) => typeof v !== "boolean")) return "pending";
+    return verdicts.some(Boolean) ? "infected" : "clean";
   } catch {
     return "pending";
   }
@@ -104,15 +114,18 @@ async function finalise(id: string, name: string, kind: UploadKind, buf: Buffer,
     if (area === "incoming") await removeObject("incoming", id);
     return { error: "The file was rejected by our virus scanner" };
   }
-  if (area === "incoming") await promote(id);
-  else await writeObject("files", id, buf, contentTypeFor(kind, name)!);
-  return { id, name: cleanName(name), size: buf.length, type: ext, scan: result };
+  // Claimed files always get a fresh id, so a re-used upload URL can never overwrite a file already attached to a record.
+  const fileId = `${randomUUID()}.${ext}`;
+  if (area === "incoming") await promote(id, fileId);
+  else await writeObject("files", fileId, buf, contentTypeFor(kind, name)!);
+  return { id: fileId, name: cleanName(name), size: buf.length, type: ext, scan: result };
 }
 
-/** Claim a direct upload from its receipt. Single use: the incoming object is moved. */
+/** Claim a direct upload from its receipt. Single use: marked used atomically, and the incoming object is moved. */
 export async function claimReceipt(receipt: string, kind: UploadKind): Promise<StoredFile | { error: string }> {
   const t = decodeTicket(receipt);
   if (!t || t.kind !== kind) return { error: "The upload has expired. Please choose the file again" };
+  if ((await store().nextSequence(`receipt:${t.id}`)) !== 1) return { error: "This upload has already been used. Please choose the file again" };
   const size = await sizeOf("incoming", t.id);
   if (size === null) return { error: "We did not receive the file. Please choose it again" };
   if (size !== t.size) {

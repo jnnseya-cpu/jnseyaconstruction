@@ -36,7 +36,8 @@ const nextConfig: NextConfig = {
   // pages that read the query string, instead of streaming them into the body.
   htmlLimitedBots: /.*/,
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  experimental: { serverActions: { bodySizeLimit: "25mb" } },
+  // Direct uploads send only a receipt; 5MB covers the no-JavaScript fallback within Vercel's 4.5MB request cap.
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   async redirects() {
     // Homeowner advice moved under Nseya Consultancy (26 Nov 2026).
     return [{ source: "/homeowners", destination: "/consultancy/homeowners", permanent: true }];

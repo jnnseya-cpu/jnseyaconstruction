@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ number: string }> }) {
   if (await overLimit("lookup-ip", await clientIp())) return NextResponse.json({ error: "rate-limited" }, { status: 429 });
-  const n = normaliseWasteCarrierNumber(decodeURIComponent((await params).number));
+  // The route parameter is already decoded; decoding again would throw on "%".
+  const n = normaliseWasteCarrierNumber((await params).number);
   if (!n) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const result = await lookupWasteCarrier(n.number);
   if (result === null) return NextResponse.json({ error: "unavailable" }, { status: 503 });

@@ -60,6 +60,20 @@ interface Store {
 
 /* ---------------- PostgreSQL ---------------- */
 
+/**
+ * "Sign out on every device" bumps sessionVersion. A writer holding an older copy
+ * of the record (the daily job, a document upload in progress) must not put the
+ * old version back and so revive stolen sessions: sessionVersion never goes down.
+ */
+const KEEP_SESSION_VERSION = `CASE WHEN data ? 'sessionVersion' OR $3::jsonb ? 'sessionVersion'
+  THEN $3::jsonb || jsonb_build_object('sessionVersion', GREATEST(COALESCE((data->>'sessionVersion')::int, 0), COALESCE(($3::jsonb->>'sessionVersion')::int, 0)))
+  ELSE $3::jsonb END`;
+
+export function keepSessionVersion(current: Record<string, unknown>, next: Record<string, unknown>): Record<string, unknown> {
+  if (!("sessionVersion" in current) && !("sessionVersion" in next)) return next;
+  return { ...next, sessionVersion: Math.max(Number(current.sessionVersion ?? 0) || 0, Number(next.sessionVersion ?? 0) || 0) };
+}
+
 let pool: Pool | null = null;
 function getPool() {
   if (!pool) pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
@@ -108,14 +122,14 @@ const pgStore: Store = {
   },
   async update(kind, id, data, opts = {}) {
     if (opts.expiresAt !== undefined) {
-      await getPool().query(`UPDATE records SET data = $3, updated_at = now(), expires_at = $4 WHERE kind = $1 AND id = $2`, [
+      await getPool().query(`UPDATE records SET data = ${KEEP_SESSION_VERSION}, updated_at = now(), expires_at = $4 WHERE kind = $1 AND id = $2`, [
         kind,
         id,
         JSON.stringify(data),
         opts.expiresAt,
       ]);
     } else {
-      await getPool().query(`UPDATE records SET data = $3, updated_at = now() WHERE kind = $1 AND id = $2`, [kind, id, JSON.stringify(data)]);
+      await getPool().query(`UPDATE records SET data = ${KEEP_SESSION_VERSION}, updated_at = now() WHERE kind = $1 AND id = $2`, [kind, id, JSON.stringify(data)]);
     }
   },
   async remove(kind, id) {
@@ -130,7 +144,8 @@ const pgStore: Store = {
     return rows[0] ? fromRow(rows[0]) : null;
   },
   async purgeRateLimits() {
-    const res = await getPool().query(`DELETE FROM counters WHERE key LIKE 'rl:%'`);
+    // Rate-limit windows, alert de-duplication and used upload receipts (receipts expire after 15 minutes anyway).
+    const res = await getPool().query(`DELETE FROM counters WHERE key LIKE 'rl:%' OR key LIKE 'alert:%' OR key LIKE 'receipt:%'`);
     return res.rowCount ?? 0;
   },
 };
@@ -185,7 +200,7 @@ const fileStore: Store = {
     withDb((db) => {
       const r = db.records.find((x) => x.kind === kind && x.id === id);
       if (r) {
-        r.data = data as Record<string, unknown>;
+        r.data = keepSessionVersion(r.data as Record<string, unknown>, data as Record<string, unknown>);
         r.updatedAt = new Date().toISOString();
         if (opts.expiresAt !== undefined) r.expiresAt = opts.expiresAt ? opts.expiresAt.toISOString() : null;
       }
@@ -207,7 +222,7 @@ const fileStore: Store = {
     }, true),
   purgeRateLimits: () =>
     withDb((db) => {
-      const keys = Object.keys(db.counters).filter((k) => k.startsWith("rl:"));
+      const keys = Object.keys(db.counters).filter((k) => /^(rl|alert|receipt):/.test(k));
       for (const k of keys) delete db.counters[k];
       return keys.length;
     }, true),
@@ -215,7 +230,8 @@ const fileStore: Store = {
 
 export function store(): Store {
   if (process.env.DATABASE_URL) return pgStore;
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_FILE_STORE !== "1") {
+  // ALLOW_FILE_STORE is for CI builds only; it is ignored on Vercel, where the disk is not kept.
+  if (process.env.NODE_ENV === "production" && (process.env.ALLOW_FILE_STORE !== "1" || process.env.VERCEL)) {
     throw new Error("DATABASE_URL is not set. The file store is for development only.");
   }
   return fileStore;

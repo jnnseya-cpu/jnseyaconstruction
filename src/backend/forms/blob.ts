@@ -6,6 +6,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   PutBucketCorsCommand,
   PutBucketLifecycleConfigurationCommand,
   PutObjectCommand,
@@ -63,6 +64,7 @@ const bucket = () => bucketName();
  */
 export async function ensureBucketRules(): Promise<"ok" | "skipped" | "failed"> {
   if (!usesS3() || process.env.S3_ENDPOINT) return "skipped";
+  // Note: this REPLACES the bucket's CORS and lifecycle settings; rules added by hand in the AWS console are removed.
   const origins = [...new Set([`https://${domains.canonical}`, process.env.SITE_URL].filter((o): o is string => !!o && o.startsWith("https://")))];
   try {
     await s3().send(
@@ -83,6 +85,7 @@ export async function ensureBucketRules(): Promise<"ok" | "skipped" | "failed"> 
               Expiration: { Days: 1 },
               AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 },
             },
+            { ID: "expire-exports", Status: "Enabled", Filter: { Prefix: "exports/" }, Expiration: { Days: EXPORT_RETENTION_DAYS } },
           ],
         },
       }),
@@ -158,16 +161,17 @@ export async function writeObject(area: "incoming" | "files", id: string, body: 
   await s3().send(new PutObjectCommand({ Bucket: bucket(), Key: `${area}/${id}`, Body: body, ContentType: contentType }));
 }
 
-/** Move a claimed upload from incoming/ to files/. */
-export async function promote(id: string) {
-  safeId(id);
+/** Move a claimed upload from incoming/<from> to files/<to> (a fresh id, never an existing file). */
+export async function promote(from: string, to: string) {
+  safeId(from);
+  safeId(to);
   if (!usesS3()) {
     await fs.mkdir(localRoot(), { recursive: true });
-    await fs.rename(localPath("incoming", id), localPath("files", id));
+    await fs.rename(localPath("incoming", from), localPath("files", to));
     return;
   }
-  await s3().send(new CopyObjectCommand({ Bucket: bucket(), Key: `files/${id}`, CopySource: `${bucket()}/incoming/${id}` }));
-  await s3().send(new DeleteObjectCommand({ Bucket: bucket(), Key: `incoming/${id}` }));
+  await s3().send(new CopyObjectCommand({ Bucket: bucket(), Key: `files/${to}`, CopySource: `${bucket()}/incoming/${from}` }));
+  await s3().send(new DeleteObjectCommand({ Bucket: bucket(), Key: `incoming/${from}` }));
 }
 
 export async function removeObject(area: "incoming" | "files", id: string) {
@@ -179,26 +183,50 @@ export async function removeObject(area: "incoming" | "files", id: string) {
   await s3().send(new DeleteObjectCommand({ Bucket: bucket(), Key: `${area}/${id}` }));
 }
 
-/**
- * Delete unclaimed local uploads older than a day. On S3 a bucket lifecycle
- * rule on the incoming/ prefix does this (see docs/deploy-vercel.md).
- */
-export async function purgeIncoming(maxAgeMs = 86400_000): Promise<number> {
-  if (usesS3()) return 0;
-  const dir = path.join(localRoot(), "incoming");
+/** CONSTRUX exports hold supplier contact details: kept 30 days, then deleted (section 9 retention). */
+export const EXPORT_RETENTION_DAYS = 30;
+
+async function purgeDir(dir: string, maxAgeMs: number) {
   let n = 0;
   try {
     for (const f of await fs.readdir(dir)) {
       const st = await fs.stat(path.join(dir, f));
-      if (Date.now() - st.mtimeMs > maxAgeMs) {
+      if (st.isFile() && Date.now() - st.mtimeMs > maxAgeMs) {
         await fs.rm(path.join(dir, f), { force: true });
         n++;
       }
     }
   } catch {
-    /* no incoming dir yet */
+    /* directory not created yet */
   }
   return n;
+}
+
+async function purgePrefix(prefix: "incoming/" | "exports/", maxAgeMs: number) {
+  let n = 0;
+  let token: string | undefined;
+  do {
+    const page = await s3().send(new ListObjectsV2Command({ Bucket: bucket(), Prefix: prefix, ContinuationToken: token }));
+    for (const o of page.Contents ?? []) {
+      if (o.Key && o.LastModified && Date.now() - o.LastModified.getTime() > maxAgeMs) {
+        await s3().send(new DeleteObjectCommand({ Bucket: bucket(), Key: o.Key }));
+        n++;
+      }
+    }
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  return n;
+}
+
+/**
+ * Daily clean-up: unclaimed uploads older than a day, and CONSTRUX exports older
+ * than EXPORT_RETENTION_DAYS. Done here as well as by the bucket lifecycle rule,
+ * so it also works on S3-compatible services and on disk.
+ */
+export async function purgeIncoming(maxAgeMs = 86400_000): Promise<number> {
+  const exportAge = EXPORT_RETENTION_DAYS * 86400_000;
+  if (usesS3()) return (await purgePrefix("incoming/", maxAgeMs)) + (await purgePrefix("exports/", exportAge));
+  return (await purgeDir(path.join(localRoot(), "incoming"), maxAgeMs)) + (await purgeDir(path.resolve(process.cwd(), process.env.EXPORT_DIR ?? "./storage/exports"), exportAge));
 }
 
 /** Daily CONSTRUX export: bucket exports/ on S3, EXPORT_DIR on disk. */
