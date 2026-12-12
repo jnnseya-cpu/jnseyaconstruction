@@ -1,5 +1,6 @@
 "use server";
 
+import { nseyaValues } from "@/shared/content/values";
 import { randomBytes } from "node:crypto";
 import {
   applicationSchema,
@@ -98,6 +99,7 @@ export async function submitApplication(_prev: FormState, form: FormData): Promi
             `Right to work in the UK: ${d.rightToWork}`,
             d.degree && `Degree: ${d.degree}`,
             d.graduationDate && `Graduation date: ${d.graduationDate}`,
+            d.valueMostImportant && `Value that matters most: ${nseyaValues.find((v) => v.letter === d.valueMostImportant)?.name}`,
             d.applyRoute === "cv" && cv
               ? `CV: ${cv.name} (stored privately, id ${cv.id}, scan ${cv.scan})`
               : `Applied without a CV.\n\nAbout them:\n${d.aboutYou}\n\nWork or volunteering:\n${d.experience ?? "-"}\n\nWhy construction:\n${d.whyConstruction}`,

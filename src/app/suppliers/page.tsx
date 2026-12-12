@@ -80,6 +80,10 @@ export default function SuppliersPage() {
             <h2 id="expect-title">What we expect</h2>
           </div>
           <div className="span-7">
+            <p>
+              We work to our <Link href="/about#values">NSEYA values</Link>, and we ask our supply chain to do the same, above all{" "}
+              <strong>No harm, ever</strong>, <strong>Simply lean</strong> and <strong>Accountable and open</strong>.
+            </p>
             <p className="lede" style={{ color: "var(--ink)" }}>
               Safe, competent people. Insurance in date. Honest pricing. And every job run in the project&apos;s platform —
               CONSTRUX or VERYX — because that&apos;s how we pay quickly and prove quality to our clients.

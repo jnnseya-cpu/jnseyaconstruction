@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CareersNav } from "@/frontend/components/careers/CareersNav";
 import styles from "@/frontend/components/careers/careers.module.css";
 import { VacancyCard } from "@/frontend/components/careers/VacancyCard";
+import { NseyaValueCards } from "@/frontend/components/modules/NseyaValues";
 import { CtaBand } from "@/frontend/components/CtaBand";
 import { PageHero } from "@/frontend/components/PageHero";
 import { getOpenVacancies, showDrafts } from "@/shared/cms";
@@ -94,6 +95,15 @@ export default function CareersPage() {
               <strong>Everyone home safe and well, every day.</strong> <Link className="link-arrow" href="/about/zero-harm">Our Zero Harm rules</Link>
             </p>
           </div>
+        </div>
+      </section>
+
+      <section className="section" id="how-we-work" aria-labelledby="how-we-work-title">
+        <div className="container">
+          <p className="label">How we work</p>
+          <h2 id="how-we-work-title">How we work: NSEYA</h2>
+          <p className="lede" style={{ color: "var(--ink)", marginBottom: 28 }}>Five values that spell our name, and that you can hold us to.</p>
+          <NseyaValueCards voice="team" />
         </div>
       </section>
 

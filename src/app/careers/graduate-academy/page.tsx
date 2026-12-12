@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NseyaValueCards } from "@/frontend/components/modules/NseyaValues";
 import Link from "next/link";
 import { CareersNav } from "@/frontend/components/careers/CareersNav";
 import { CtaBand } from "@/frontend/components/CtaBand";
@@ -86,6 +87,15 @@ export default function GraduateAcademyPage() {
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <section className="section" id="how-we-work" aria-labelledby="how-we-work-title">
+        <div className="container">
+          <p className="label">How we work</p>
+          <h2 id="how-we-work-title">How we work: NSEYA</h2>
+          <p className="lede" style={{ color: "var(--ink)", marginBottom: 28 }}>Five values that spell our name, and that you can hold us to.</p>
+          <NseyaValueCards voice="team" />
         </div>
       </section>
 

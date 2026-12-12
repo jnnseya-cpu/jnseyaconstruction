@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { heardOptions } from "@/shared/forms/careers-schema";
+import { nseyaValues } from "@/shared/content/values";
 import { submitApplication } from "@/backend/actions/careers";
 import { useDirectUploads } from "./useDirectUploads";
 import { initialFormState } from "@/shared/forms/types";
@@ -152,6 +153,11 @@ export function ApplicationForm({ role, vacancySlug, graduate = false, startRout
             <TextArea name="whyConstruction" label="Why do you want to work in construction?" rows={4} state={state} required={mounted} maxLength={2000} />
           </div>
         )}
+        <ChoiceGroup
+          name="valueMostImportant" label="Which of our values matters most to you? (optional)" state={state}
+          hint="Our five values spell our name, NSEYA."
+          options={nseyaValues.map((v) => ({ value: v.letter, label: `${v.letter} — ${v.name}` }))}
+        />
       </section>
 
       <section className={styles.part} aria-labelledby="part-3">

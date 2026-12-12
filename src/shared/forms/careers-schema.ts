@@ -59,6 +59,8 @@ export const applicationSchema = z
     graduationDate: opt(40),
     degree: opt(160),
     vacancySlug: opt(120),
+    /** Spec 5h: one short question, which NSEYA value matters most to the applicant. Optional. */
+    valueMostImportant: z.enum(["N", "S", "E", "Y", "A"]).optional().or(z.literal("")).transform((v) => v || undefined),
     consent,
   })
   .superRefine((d, ctx) => {

@@ -136,6 +136,8 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2mm;ba
 .brand{display:flex;align-items:center;gap:4mm}
 .brand small{display:block;font-family:"IBM Plex Mono",monospace;font-size:7pt;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
 .brand b{font-size:12pt;font-weight:600}
+.values{margin:3mm 0 0;font-family:"IBM Plex Mono",monospace;font-size:7pt;letter-spacing:.03em;opacity:.85}
+.values b{margin-right:2mm;letter-spacing:.12em}
 .label{font-family:"IBM Plex Mono",monospace;font-size:7.5pt;letter-spacing:.08em;text-transform:uppercase;color:${c.onDark ?? c.accent}}
 h1{font-size:26pt;line-height:1.05;margin:2mm 0 3mm;font-weight:600;letter-spacing:-.01em}
 .intro{font-size:11pt;max-width:150mm;color:rgba(255,255,255,.88);margin:0}
@@ -159,7 +161,8 @@ footer{position:absolute;left:16mm;right:16mm;bottom:9mm;background:#fff;border-
 <section class="page">
 <header>
 <div class="brand">${c.logo ? `<img src="data:image/png;base64,${readFileSync(c.logo).toString("base64")}" alt="${esc(c.name)}" style="height:15mm;width:auto"><div><small>A Nseya Group Construction company</small></div>` : `${hex}<div><small>Nseya Group Construction</small><b>${esc(c.name)}</b></div>`}</div>
-<p class="label" style="margin-top:7mm">Capability statement</p>
+<p class="values"><b>NSEYA</b> No harm, ever · Simply lean · Engineered certainty · Yes to opportunity · Accountable and open</p>
+<p class="label" style="margin-top:5mm">Capability statement</p>
 <h1>${esc(c.name)}</h1>
 <p class="intro">${esc(c.intro)}</p>
 <div class="meta"><span>Birmingham, West Midlands</span><span>Trading from 2027</span><span>${EDITION}</span></div>

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { zeroHarm } from "@/shared/content/commitments";
 import Link from "next/link";
 import styles from "@/frontend/components/home/about.module.css";
 import { legalEntityName, structureCompanies } from "@/frontend/components/home/structureData";
 import { GroupStructure } from "@/frontend/components/modules/GroupStructure";
 import { CtaBand } from "@/frontend/components/CtaBand";
+import { NseyaValueCards } from "@/frontend/components/modules/NseyaValues";
 import { PageHero } from "@/frontend/components/PageHero";
 import { group, leadership } from "@/shared/content/settings";
 import { getCompanies, getLegalEntity } from "@/shared/cms";
@@ -17,18 +17,6 @@ export const metadata: Metadata = {
     "A Birmingham group of three companies: consultancy, site services and construction. Led by Justin Nseya MCIOB, chartered construction manager.",
   alternates: { canonical: "/about" },
 };
-
-const values = [
-  zeroHarm,
-  // Copy deck, 4 Dec 2026 revision (About → values).
-  { title: "Lean.", text: "You pay for the work, not for layers of management: small senior teams, one live system, and prices built from real quotes with one margin and nothing padded." },
-  { title: "Certainty.", text: "We promise what we can measure, and we measure what we promise." },
-  { title: "Openness.", text: "You see the same numbers we see, every week." },
-  {
-    title: "Opportunity.",
-    text: "Half of our people will be graduates who were still waiting for a break, and one in five will come from local young people, apprenticeships and Jobcentre referrals.",
-  },
-];
 
 export default function AboutPage() {
   const entity = getLegalEntity();
@@ -85,20 +73,13 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* What we stand for */}
-      <section className="section" aria-labelledby="values-title">
-        <div className="container grid">
-          <div className="span-4">
-            <p className="label">Values</p>
-            <h2 id="values-title">What we stand for</h2>
-          </div>
-          <ul className={`span-7 ${styles.valuesList}`}>
-            {values.map((v) => (
-              <li key={v.title} data-reveal>
-                <strong>{v.title}</strong> {v.text}
-              </li>
-            ))}
-          </ul>
+      {/* What we stand for: NSEYA values (spec 5h) */}
+      <section className="section" id="values" aria-labelledby="values-title">
+        <div className="container">
+          <p className="label">Values</p>
+          <h2 id="values-title">What we stand for</h2>
+          <p className="lede" style={{ color: "var(--ink)", marginBottom: 28 }}>Our values spell our name.</p>
+          <NseyaValueCards />
         </div>
         <div className="container btn-row" style={{ marginTop: 32 }}>
           <Link className="btn" href="/contact">Work with us</Link>

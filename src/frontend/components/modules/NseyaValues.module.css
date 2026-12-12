@@ -1,0 +1,17 @@
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.card { display: flex; flex-direction: column; gap: 10px; padding: 20px 18px 22px; border: 1px solid var(--line); border-top: 4px solid var(--accent); background: var(--white); }
+.letter { font: 600 3.5rem/1 var(--font-sans); color: var(--accent-text); }
+.card h3 { margin: 0; font-size: 1.125rem; }
+.card p { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+@media (max-width: 1024px) { .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); } }
+@media (max-width: 600px) {
+  .cards { grid-template-columns: 1fr; gap: 10px; }
+  .card { flex-direction: row; align-items: flex-start; gap: 16px; padding: 16px; border-top: 1px solid var(--line); border-left: 4px solid var(--accent); }
+  .letter { font-size: 2.5rem; min-width: 1.4ch; }
+}
+.strip { background: var(--navy-2, #12344a); color: var(--white); padding: 18px 0; border-top: 1px solid var(--line-dark); }
+.stripInner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.stripList { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 0.875rem var(--font-mono); }
+.stripList li { color: rgba(255,255,255,0.88); }
+.stripList b { color: var(--accent-on-dark); font-weight: 600; margin-right: 6px; }
+.strip a { color: var(--white); white-space: nowrap; }

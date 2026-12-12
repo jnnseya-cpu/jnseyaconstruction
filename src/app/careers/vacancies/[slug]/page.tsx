@@ -11,6 +11,7 @@ import type { Vacancy } from "@/shared/content/types";
 import { getVacancy, routeLabels, siteUrl } from "@/shared/cms";
 import { formatDate, formatSalary } from "@/shared/format";
 import { jobPostingSchema } from "@/shared/schema";
+import { nseyaValues } from "@/shared/content/values";
 
 // Rendered on request so a vacancy disappears the moment its closing date passes.
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function jobDescriptionHtml(v: Vacancy) {
   const list = (title: string, items: string[]) => `<h3>${esc(title)}</h3><ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
-  return `<p>${esc(v.summary)}</p>${list("What you will do", v.whatYouWillDo)}${list("What you get", v.whatYouGet)}${list("What we look for", v.whatWeLookFor)}<p>Hours: ${esc(v.hours)}</p>`;
+  return `<p>${esc(v.summary)}</p>${list("What you will do", v.whatYouWillDo)}${list("What you get", v.whatYouGet)}${list("What we look for", v.whatWeLookFor)}<p>Hours: ${esc(v.hours)}</p>${list("How we work: NSEYA", nseyaValues.map((n) => `${n.letter} — ${n.name}. ${n.team}`))}`;
 }
 
 export default async function VacancyPage({ params }: Props) {
@@ -81,6 +82,12 @@ export default async function VacancyPage({ params }: Props) {
               If you need the application in another format, or any adjustments, tell us on the form or contact us and we will help.
             </p>
             <p><Link className="btn" href={`/careers/vacancies/${v.slug}/apply`}>Apply for this role</Link></p>
+            <h2>How we work: NSEYA</h2>
+            <ul>
+              {nseyaValues.map((n) => (
+                <li key={n.letter}><strong>{n.letter} — {n.name}.</strong> {n.team}</li>
+              ))}
+            </ul>
           </div>
           <aside className={styles.factsheet} aria-label="Job details">
             <dl>

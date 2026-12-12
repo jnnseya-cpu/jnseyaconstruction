@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NseyaValuesStrip } from "@/frontend/components/modules/NseyaValues";
 import { CtaBand } from "@/frontend/components/CtaBand";
 import { Commitments, Reasons } from "@/frontend/components/company/Promises";
 import { CompanyCards } from "@/frontend/components/home/CompanyCards";
@@ -144,6 +145,7 @@ export default function HomePage() {
         href="/contact"
         cta="Start your enquiry"
       />
+      <NseyaValuesStrip />
     </div>
   );
 }

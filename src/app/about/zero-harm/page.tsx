@@ -29,8 +29,10 @@ export default function ZeroHarmPage() {
         crumbs={[{ name: "About", href: "/about" }, { name: "Zero Harm", href: "/about/zero-harm" }]}
         label="Zero Harm"
         title="Everyone home safe and well. Every day."
-        lede="A safe site is not luck. It is planned, briefed and checked every shift, by every person on it, whoever they work for."
-      />
+        lede={<><strong>N — No harm, ever</strong> is the first of our <Link href="/about#values">five values</Link>, for a reason.</>}
+      >
+        <p className="lede">A safe site is not luck. It is planned, briefed and checked every shift, by every person on it, whoever they work for.</p>
+      </PageHero>
 
       <section className="section" aria-labelledby="rules-title">
         <div className="container">
