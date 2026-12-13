@@ -27,7 +27,8 @@ jobs:
   fix:
     if: >-
       (github.event_name == 'issues' && github.event.label.name == 'auto-fix') ||
-      (github.event_name != 'issues' && contains(github.event.comment.body, '@claude'))
+      (github.event_name != 'issues' && contains(github.event.comment.body, '@claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -51,4 +52,10 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           label_trigger: auto-fix
-          claude_args: "--max-turns 40"
+          # Issue and comment text is untrusted (prompt injection). No web access and
+          # no free shell: Claude can read and edit files and run the project checks only,
+          # so it cannot send secrets anywhere or run code an issue tells it to.
+          claude_args: >-
+            --max-turns 40
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npm ci),Bash(npm run typecheck),Bash(npm run lint),Bash(npm test),Bash(git status),Bash(git diff:*),Bash(git log:*)"
+            --disallowedTools "WebFetch,WebSearch"

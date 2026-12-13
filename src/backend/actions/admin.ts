@@ -1,11 +1,13 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { clearStaffSession, ensureStaffRecord, getStaff, isStaffEmail, setStaffSession, STAFF_LINK_MINUTES } from "@/backend/admin/auth";
 import { isBrandCompany } from "@/backend/events/branding";
 import { emit } from "@/backend/events/engine";
 import { TEMPLATES } from "@/backend/events/templates";
 import { logEvent } from "@/backend/forms/log";
+import { clientIp, overLimit } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
 import { store } from "@/backend/forms/store";
 import { hashToken, newToken } from "@/backend/forms/tokens";
@@ -15,22 +17,32 @@ import { email as emailSchema } from "@/shared/forms/validate";
 
 /* Staff area (/admin). Every action checks the session on the server. */
 
-/** Same answer whether or not the address is allowed, so nobody can test which addresses are staff. */
+/**
+ * Same answer, in the same time, whether or not the address is allowed, so nobody
+ * can test which addresses are staff: the link is created and sent after the
+ * response. Sign-in links have their own limits (not the public-form email limit).
+ */
 export async function requestStaffLink(form: FormData): Promise<void> {
-  if (!(await isSpam(form))) {
+  const ip = await clientIp();
+  if (!(await isSpam(form, ip))) {
     const parsed = emailSchema.safeParse(String(form.get("email") ?? ""));
     const addr = parsed.success ? parsed.data.toLowerCase() : "";
-    const allowed = !!addr && isStaffEmail(addr);
-    if (allowed) {
-      const { token, hash } = newToken();
-      await store().insert("staff_login_token", { email: addr }, { ref: hash, expiresAt: new Date(Date.now() + STAFF_LINK_MINUTES * 60_000) });
-      await emit("staff.signin_link", {
-        to: { email: addr },
-        data: { minutes: String(STAFF_LINK_MINUTES), signinUrl: `${siteUrl()}/admin/sign-in/verify?token=${token}` },
-        toVisitor: true,
-      });
-    }
-    await logEvent("staff_login_requested", { matched: allowed });
+    after(async () => {
+      try {
+        const allowed = !!addr && isStaffEmail(addr);
+        if (allowed && !(await overLimit("signin-pair", `${addr}|${ip ?? ""}`)) && !(await overLimit("signin-to", addr))) {
+          const { token, hash } = newToken();
+          await store().insert("staff_login_token", { email: addr }, { ref: hash, expiresAt: new Date(Date.now() + STAFF_LINK_MINUTES * 60_000) });
+          await emit("staff.signin_link", {
+            to: { email: addr },
+            data: { minutes: String(STAFF_LINK_MINUTES), signinUrl: `${siteUrl()}/admin/sign-in/verify?token=${token}` },
+          });
+        }
+        await logEvent("staff_login_requested", { matched: allowed });
+      } catch (err) {
+        await logEvent("form_failed", { form: "staff sign-in", context: "staff sign-in", error: err instanceof Error ? err.name : "unknown" }, { alertOnRepeat: true });
+      }
+    });
   }
   redirect("/admin/sign-in?sent=1");
 }

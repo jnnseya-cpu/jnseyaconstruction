@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { domains } from "@/shared/content/settings";
+import { canonicalUrl } from "@/shared/redirects";
 
 /**
  * 301 redirects from nseyagroup.com and the group's other domains
@@ -10,8 +11,7 @@ import { domains } from "@/shared/content/settings";
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(":")[0].toLowerCase();
   if (domains.redirects.includes(host)) {
-    const url = new URL(req.nextUrl.pathname + req.nextUrl.search, `https://${domains.canonical}`);
-    return NextResponse.redirect(url, 301);
+    return NextResponse.redirect(canonicalUrl(req.nextUrl.pathname, req.nextUrl.search), 301);
   }
   return NextResponse.next();
 }

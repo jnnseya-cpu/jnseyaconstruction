@@ -97,7 +97,9 @@ export function smtpErrorDetail(err: unknown): Record<string, string | number> {
  */
 export function greeting(name: string | undefined | null): string {
   const n = (name ?? "").trim().replace(/\s+/g, " ");
-  return /^[\p{L}][\p{L}\p{M} .'’-]{0,59}$/u.test(n) ? `Dear ${n},` : "Hello,";
+  // A dot only after an initial ("J. Smith"), never inside a word, so no domain name ("pay-here.com") gets through.
+  const looksLikeName = /^[\p{L}][\p{L}\p{M} .'’-]{0,59}$/u.test(n) && !/\.\S/.test(n) && n.split(" ").length <= 4;
+  return looksLikeName ? `Dear ${n},` : "Hello,";
 }
 
 /** A short label typed by a visitor (such as a role), or the fallback when it is not plain text. */

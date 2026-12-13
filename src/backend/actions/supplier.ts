@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { siteUrl } from "@/shared/cms";
@@ -17,7 +18,7 @@ import { computeOrderGates, gateSummary, normaliseWasteCarrierNumber, suspending
 import { emit, setChannelsOff } from "@/backend/events/engine";
 import { inbox } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
-import { clientIp } from "@/backend/forms/ratelimit";
+import { clientIp, overLimit } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
 import { nextReference, store } from "@/backend/forms/store";
 import type { FieldErrors, FormState } from "@/shared/forms/types";
@@ -44,9 +45,16 @@ const LOGIN_MINUTES = 15;
 
 const startSchema = z.object({ email, consent });
 
+const START_SENT = "Check your email. We have sent you a private link to start your application. It works for 30 days, so you can stop and finish later.";
+
+/**
+ * The application continues only from the link emailed to the address, which
+ * proves the supplier controls it: nobody can register a firm under someone
+ * else's email (that would also capture their later sign-in links).
+ */
 export async function startApplication(_prev: FormState, form: FormData): Promise<FormState> {
   const values = formToObject(form);
-  if (await isSpam(form, await clientIp())) return { status: "success", message: "Check your email for a link to continue." };
+  if (await isSpam(form, await clientIp())) return { status: "success", message: START_SENT };
   const parsed = startSchema.safeParse(values);
   if (!parsed.success) return { status: "error", errors: zodErrors(parsed.error), values };
   const { token, hash } = newToken();
@@ -66,7 +74,7 @@ export async function startApplication(_prev: FormState, form: FormData): Promis
     await logEvent("form_failed", { form: "FM-03", context: "FM-03 start", error: err instanceof Error ? err.name : "unknown" }, { alertOnRepeat: true });
     return { status: "error", values, message: "Sorry, we could not start your application. Please try again." };
   }
-  redirect(`/suppliers/apply?resume=${token}`);
+  return { status: "success", message: START_SENT };
 }
 
 /* ---------------- Step helpers ---------------- */
@@ -378,6 +386,11 @@ export async function submitApplication(_prev: FormState, form: FormData): Promi
     return { status: "error", message: "Some steps are not complete. Use Back to finish them." };
   }
 
+  // One supplier record per email address (sign-in links go to the address).
+  if (await findSupplierByEmail(d.email)) {
+    return { status: "error", message: "This email address is already registered with us. Sign in to your supplier account to update your details, or start again with a different address." };
+  }
+
   let ref: string;
   try {
     const registered = isRegisteredBusiness(d.company.businessType);
@@ -465,21 +478,25 @@ export async function requestLogin(_prev: FormState, form: FormData): Promise<Fo
   if (await isSpam(form, await clientIp())) return { status: "success", message: SENT_MESSAGE };
   const p = z.object({ email }).safeParse(values);
   if (!p.success) return { status: "error", errors: zodErrors(p.error), values };
-  try {
-    const supplier = await findSupplierByEmail(p.data.email);
-    if (supplier) {
-      const { token, hash } = newToken();
-      await store().insert("login_token", { supplierId: supplier.id, used: false }, { ref: hash, expiresAt: new Date(Date.now() + LOGIN_MINUTES * 60_000) });
-      await emit("supplier.signin_link", {
-        to: { email: supplier.data.email },
-        data: { minutes: String(LOGIN_MINUTES), signinUrl: `${siteUrl()}/suppliers/account/verify?token=${token}` },
-        toVisitor: true,
-      });
+  const addr = p.data.email.toLowerCase();
+  const ip = await clientIp();
+  // After the response, so a registered address takes no longer to answer than an unknown one.
+  after(async () => {
+    try {
+      const supplier = await findSupplierByEmail(addr);
+      if (supplier && !(await overLimit("signin-pair", `${addr}|${ip ?? ""}`)) && !(await overLimit("signin-to", addr))) {
+        const { token, hash } = newToken();
+        await store().insert("login_token", { supplierId: supplier.id, used: false }, { ref: hash, expiresAt: new Date(Date.now() + LOGIN_MINUTES * 60_000) });
+        await emit("supplier.signin_link", {
+          to: { email: supplier.data.email },
+          data: { minutes: String(LOGIN_MINUTES), signinUrl: `${siteUrl()}/suppliers/account/verify?token=${token}` },
+        });
+      }
+      await logEvent("supplier_login_requested", { matched: !!supplier });
+    } catch (err) {
+      await logEvent("form_failed", { form: "SC-03", context: "SC-03 login", error: err instanceof Error ? err.name : "unknown" }, { alertOnRepeat: true });
     }
-    await logEvent("supplier_login_requested", { matched: !!supplier });
-  } catch (err) {
-    await logEvent("form_failed", { form: "SC-03", context: "SC-03 login", error: err instanceof Error ? err.name : "unknown" }, { alertOnRepeat: true });
-  }
+  });
   return { status: "success", message: SENT_MESSAGE };
 }
 

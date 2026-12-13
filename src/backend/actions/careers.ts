@@ -13,6 +13,7 @@ import { siteUrl } from "@/shared/cms";
 import { emit } from "@/backend/events/engine";
 import { inbox, plainLabel } from "@/backend/forms/email";
 import { logEvent } from "@/backend/forms/log";
+import { hashToken } from "@/backend/forms/tokens";
 import { clientIp } from "@/backend/forms/ratelimit";
 import { isSpam } from "@/backend/forms/spam";
 import { addMonths, nextReference, store } from "@/backend/forms/store";
@@ -127,7 +128,8 @@ export async function submitTalentPool(_prev: FormState, form: FormData): Promis
     const ref = await nextReference("TAL");
     const renewToken = token();
     const now = new Date();
-    await store().insert("talent_pool", { ...d, renewToken, consentAt: now.toISOString() }, { ref, expiresAt: addMonths(now, 12) });
+    // Only the hash is stored: a database leak does not hand out working renewal links.
+    await store().insert("talent_pool", { ...d, renewTokenHash: hashToken(renewToken), consentAt: now.toISOString() }, { ref, expiresAt: addMonths(now, 12) });
     await logEvent("form_submitted", { form: "CR-09", ref });
     await Promise.all([
       emit("talentpool.registered", {
@@ -149,8 +151,10 @@ export async function submitTalentPool(_prev: FormState, form: FormData): Promis
 
 export async function renewTalentPool(_prev: FormState, form: FormData): Promise<FormState> {
   const t = String(form.get("token") ?? "");
-  if (!t) return { status: "error", message: "This link is not complete. Copy the whole link from your email." };
-  const rec = (await store().list<{ renewToken: string }>("talent_pool")).find((r) => r.data.renewToken === t);
+  if (t.length < 20 || t.length > 100) return { status: "error", message: "This link is not complete. Copy the whole link from your email." };
+  const h = hashToken(t);
+  // renewToken: records saved before tokens were hashed (Dec 2026).
+  const rec = (await store().list<{ renewTokenHash?: string; renewToken?: string }>("talent_pool")).find((r) => r.data.renewTokenHash === h || (!!r.data.renewToken && r.data.renewToken === t));
   if (!rec) return { status: "error", message: "We could not find your details. They may already have been deleted. You can register again." };
   await store().update("talent_pool", rec.id, rec.data, { expiresAt: addMonths(new Date(), 12) });
   await logEvent("talent_pool_renewed", { ref: rec.ref ?? "" });
@@ -165,7 +169,7 @@ export async function submitJobAlert(_prev: FormState, form: FormData): Promise<
   const { email, routes } = parsed.data;
   try {
     const unsubscribeToken = token();
-    await store().insert("job_alert", { email, routes, unsubscribeToken, consentAt: new Date().toISOString() });
+    await store().insert("job_alert", { email, routes, unsubscribeTokenHash: hashToken(unsubscribeToken), consentAt: new Date().toISOString() });
     await logEvent("form_submitted", { form: "CR-05 alert" });
     await emit("jobalert.subscribed", {
       to: { email },
@@ -181,7 +185,13 @@ export async function submitJobAlert(_prev: FormState, form: FormData): Promise<
 
 export async function unsubscribeJobAlert(_prev: FormState, form: FormData): Promise<FormState> {
   const t = String(form.get("token") ?? "");
-  const rec = t ? (await store().list<{ unsubscribeToken: string }>("job_alert")).find((r) => r.data.unsubscribeToken === t) : undefined;
+  const h = hashToken(t);
+  const rec =
+    t.length >= 20 && t.length <= 100
+      ? (await store().list<{ unsubscribeTokenHash?: string; unsubscribeToken?: string }>("job_alert")).find(
+          (r) => r.data.unsubscribeTokenHash === h || (!!r.data.unsubscribeToken && r.data.unsubscribeToken === t),
+        )
+      : undefined;
   if (rec) {
     await store().remove("job_alert", rec.id);
     await logEvent("job_alert_unsubscribed", {});

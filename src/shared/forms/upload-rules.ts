@@ -29,11 +29,16 @@ export const isUploadKind = (k: unknown): k is UploadKind => k === "cv" || k ===
 export const extensionOf = (name: string) => (name.includes(".") ? name.split(".").pop()!.toLowerCase() : "");
 
 /** Content type we sign and store for a file, decided by its extension, never by the browser. */
-export const contentTypeFor = (kind: UploadKind, name: string) => UPLOAD_LIMITS[kind].types[extensionOf(name)];
+export const contentTypeFor = (kind: UploadKind, name: string): string | undefined => {
+  const types: Record<string, string> = UPLOAD_LIMITS[kind].types;
+  const ext = extensionOf(name);
+  // Own keys only: "constructor" or "__proto__" must not count as an allowed type.
+  return Object.hasOwn(types, ext) ? types[ext] : undefined;
+};
 
 export function checkUpload(kind: UploadKind, name: string, size: number): string | null {
   const rule = UPLOAD_LIMITS[kind];
-  if (!rule.types[extensionOf(name)]) return `The file must be ${[...new Set(Object.keys(rule.types).map((t) => (t === "jpeg" ? "jpg" : t)))].map((t) => t.toUpperCase()).join(", ")}`;
+  if (!contentTypeFor(kind, name)) return `The file must be ${[...new Set(Object.keys(rule.types).map((t) => (t === "jpeg" ? "jpg" : t)))].map((t) => t.toUpperCase()).join(", ")}`;
   if (size > rule.maxBytes) return `The file must be smaller than ${Math.round(rule.maxBytes / 1024 / 1024)}MB`;
   if (size <= 0) return "The file is empty";
   return null;

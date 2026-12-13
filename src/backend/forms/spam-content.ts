@@ -15,17 +15,26 @@ const SEO_PITCH =
   /search index|google'?s index|index(?:ed|ing)? (?:your|the) (?:site|website|domain)|seo (?:service|package|expert|agency|ranking|audit|optimi[sz]ation)|backlinks?|first page of google|rank(?:ing)? (?:higher|on google|#?1 on)|submit (?:your |the )?(?:site|website|domain|url)|search engine (?:submission|registration)|domain (?:listing|registration notice|renewal notice)|guest post/i;
 
 /** Link to a throwaway top-level domain typical of spam landing pages. */
-const SPAM_TLD_LINK = /\b[a-z0-9-]+\.(?:live|xyz|top|click|icu|buzz|cfd|sbs|rest|bond)\b/i;
+/** Label length bounded (DNS max 63) so the pattern stays linear on long input without dots. */
+const SPAM_TLD_LINK = /\b[a-z0-9-]{1,63}\.(?:live|xyz|top|click|icu|buzz|cfd|sbs|rest|bond)\b/i;
 const URL = /https?:\/\/|\bwww\./gi;
 
 const IGNORED = new Set(["website_url", "cf-turnstile-response"]);
 
-export type SpamRule = "lookalike-domain" | "seo-pitch" | "spam-link" | "too-many-links";
+export type SpamRule = "lookalike-domain" | "seo-pitch" | "spam-link" | "too-many-links" | "oversized";
+
+/** No real field is longer than this (the longest form field allows 5,000 characters). Checked before any pattern runs. */
+export const MAX_FIELD_CHARS = 20_000;
+export const MAX_FORM_CHARS = 60_000;
 
 export function spamContentReason(form: FormData): SpamRule | null {
   const text: string[] = [];
+  let total = 0;
   for (const [key, value] of form.entries()) {
-    if (typeof value !== "string" || IGNORED.has(key) || key.startsWith("$")) continue;
+    if (typeof value !== "string") continue;
+    total += key.length + value.length;
+    if (value.length > MAX_FIELD_CHARS || total > MAX_FORM_CHARS) return "oversized";
+    if (IGNORED.has(key) || key.startsWith("$")) continue;
     if (/e-?mail/i.test(key)) {
       const domain = value.trim().toLowerCase().split("@")[1] ?? "";
       if (domain && /nseya|etablix/.test(domain) && !OWN_DOMAINS.has(domain)) return "lookalike-domain";
