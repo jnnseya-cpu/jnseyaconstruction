@@ -21,7 +21,6 @@ export const services: Service[] = [
     name: "Land and development appraisal",
     summary: "Residual land value, development appraisals and viability, so you know what a site is worth to your scheme before you buy.",
     sectors: ["residential", "social-housing", "commercial-mixed-use", "public-estate", "data-centres", "energy-grid"],
-    alsoBy: ["construction"],
     pagePhase: "P2",
   },
   {
@@ -38,7 +37,6 @@ export const services: Service[] = [
     name: "Planning, from pre-planning to permission",
     summary: "Site constraints and pre-application advice, the application with every survey and report it needs, then discharge of conditions.",
     sectors: ["residential", "social-housing", "commercial-mixed-use", "public-estate", "data-centres", "energy-grid"],
-    alsoBy: ["construction"],
     pagePhase: "P2",
   },
   {
@@ -47,7 +45,6 @@ export const services: Service[] = [
     name: "Grid connections, end to end",
     summary: "Capacity checks, the connection application, offer, wayleaves and easements, then the cable route, substation civils and connection works to energisation. Contestable works are carried out with NERS-accredited partners.",
     sectors: ["energy-grid", "data-centres", "commercial-mixed-use", "public-estate", "social-housing"],
-    alsoBy: ["construction"],
     pagePhase: "P2",
   },
   {
