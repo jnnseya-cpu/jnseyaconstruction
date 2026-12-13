@@ -29,7 +29,7 @@ export const companies: Record<TradingCompanyId, Company> = {
     name: "Nseya Construction",
     shortName: "Construction",
     path: "/construction",
-    summary: "From pre-planning and grid connection to handover: buildings and power infrastructure, civils, M&E and HVAC.",
+    summary: "From enabling works to handover: buildings and power infrastructure, civils, M&E and HVAC.",
     tagline: "Built on programme. Proven every week.",
     cardCta: "Explore Construction",
     accent: "cobalt",

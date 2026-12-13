@@ -79,7 +79,7 @@ export default function ConstructionPage() {
         crumbs={[{ name: "Nseya Construction", href: "/construction" }]}
         label="Nseya Construction"
         title="Built on programme. Proven every week."
-        lede="From pre-planning and grid connection to handover: buildings and power infrastructure — civils, M&E, HVAC and building services — delivered BIM-led, with cost and programme reported to you every week."
+        lede="From enabling works to handover: buildings and power infrastructure — civils, M&E, HVAC and building services — delivered BIM-led, with cost and programme reported to you every week."
         aside={<CompanyDrawing kind="construction" />}
       >
         <div className="btn-row" style={{ marginTop: 24 }}>
@@ -95,12 +95,12 @@ export default function ConstructionPage() {
           <p className="label">What we build</p>
           <h2 id="markets-title">Two markets, one standard</h2>
           <div className="card" id="land" style={{ marginTop: 32 }}>
-            <h3>Land, planning and grid connection</h3>
+            <h3>Site enabling and infrastructure</h3>
             <p>
-              From appraisal and pre-planning, through planning permission and the grid connection, to land made ready to build on:
-              clearance, demolition, remediation, earthworks, roads, drainage and utilities.
+              Once Nseya Consultancy has taken a site through appraisal, planning and the grid connection, we make the land ready to
+              build on: clearance, demolition, remediation, earthworks, roads, drainage and utilities.
             </p>
-            <ServiceAnchors services={pick(["land-appraisal", "planning", "grid-connections", "site-enabling-works"])} companyName={company.name} />
+            <ServiceAnchors services={pick(["site-enabling-works"])} companyName={company.name} />
           </div>
           <div className="cards cards--2" style={{ marginTop: 20 }}>
             <div className="card" id="buildings">
@@ -204,8 +204,8 @@ export default function ConstructionPage() {
             <p className="lede">
               Trenching, ductbanks, joint bays, HDD interfaces, substation foundations, plinths and control buildings — run by a
               manager who has delivered grid and data-centre programmes. Specialist jointing and HV testing stay with approved
-              specialists; we own the civils, the programme and every interface, and we can run the grid connection end to end,
-              from application to energisation.
+              specialists; we own the civils, the programme and every interface; Nseya Consultancy runs the grid connection end to
+              end, from application to energisation.
             </p>
             <p>
               We train every power-site starter to EUSR SHEA Power, and our substation staff progress to National Grid NSI 30
