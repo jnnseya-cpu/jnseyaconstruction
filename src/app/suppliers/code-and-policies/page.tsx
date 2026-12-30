@@ -1,3 +1,4 @@
+import { isTrading } from "@/shared/launch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand } from "@/frontend/components/CtaBand";
@@ -47,7 +48,7 @@ export default function CodeAndPoliciesPage() {
               {docs.map((d) => <DocCard key={d.slug} doc={d} />)}
             </div>
             <p className="small muted" style={{ marginTop: 16 }}>
-              Documents marked &ldquo;in preparation&rdquo; are being finalised before we start trading. ETABLIX publishes its own supplier code and modern slavery statement on{" "}
+              Documents marked &ldquo;in preparation&rdquo; are being finalised{isTrading() ? "" : " before we start trading on 4 January 2027"}. ETABLIX publishes its own supplier code and modern slavery statement on{" "}
               <a href="https://etablix.com" rel="noopener">etablix.com<span className="visually-hidden"> (separate website)</span></a>.
             </p>
             <p><Link className="link-arrow" href="/modern-slavery">Read our modern slavery statement</Link></p>

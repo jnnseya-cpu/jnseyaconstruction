@@ -1,3 +1,4 @@
+import { isTrading } from "@/shared/launch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/frontend/components/LegalPage";
@@ -25,7 +26,7 @@ export default function ModernSlavery() {
       </p>
       <h2>Our business and supply chain</h2>
       <p>
-        Nseya Group Construction has three trading companies: Nseya Consultancy, ETABLIX and Nseya Construction. We start trading in 2027 from Birmingham.
+        Nseya Group Construction has three trading companies: Nseya Consultancy, ETABLIX and Nseya Construction. {isTrading() ? "We started trading in January 2027, from Birmingham." : "We start trading on 4 January 2027, from Birmingham."}
         Our supply chain will include trade subcontractors, labour providers, plant and welfare hire, materials suppliers, security and cleaning.
       </p>
       <h2>What we do</h2>

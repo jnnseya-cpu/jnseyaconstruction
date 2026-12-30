@@ -1,3 +1,4 @@
+import { tradingStatus } from "@/shared/launch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PowerReadiness } from "@/frontend/components/modules/PowerReadiness";
@@ -10,7 +11,7 @@ import { InformationCycle } from "@/frontend/components/modules/InformationCycle
 import { LandToHandover } from "@/frontend/components/modules/LandToHandover";
 import type { Service } from "@/shared/content/types";
 import { PageHero } from "@/frontend/components/PageHero";
-import { getCompany, getServices } from "@/shared/cms";
+import { getCompany, getServices, servicePath } from "@/shared/cms";
 import { serviceSchema } from "@/shared/schema";
 
 /* Copy: Phase 1 copy deck, revision 1 (25 Nov 2026), Nseya Consultancy. */
@@ -54,7 +55,7 @@ function ServiceList({ services, start, companyName }: { services: Service[]; st
         <li key={s.slug} id={s.slug === "bim-information-management" ? undefined : s.slug} data-reveal>
           <span className="service-list__no" aria-hidden="true">{String(start + i + 1).padStart(2, "0")}</span>
           <div>
-            <h4>{s.name}</h4>
+            <h4><Link href={servicePath(s)}>{s.name}</Link></h4>
             <p>
               {s.summary}
               {s.slug === "bim-information-management" && (
@@ -62,7 +63,7 @@ function ServiceList({ services, start, companyName }: { services: Service[]; st
               )}
             </p>
           </div>
-          <JsonLd data={serviceSchema(s.name, s.summary, companyName, `/consultancy#${s.slug}`)} />
+          <JsonLd data={serviceSchema(s.name, s.summary, companyName, servicePath(s))} />
         </li>
       ))}
     </ol>
@@ -93,7 +94,7 @@ export default function ConsultancyPage() {
           <ReviewButton />
           <a className="btn btn--ghost" href="#services">See our services</a>
         </div>
-        <p className="hero__meta"><span>Part of Nseya Group Construction</span><span>Birmingham</span><span>Trading from 2027</span></p>
+        <p className="hero__meta"><span>Part of Nseya Group Construction</span><span>Birmingham</span><span>{tradingStatus()}</span></p>
       </PageHero>
 
       {/* What we do */}

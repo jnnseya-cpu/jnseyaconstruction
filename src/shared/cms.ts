@@ -5,9 +5,10 @@
 import { companies, companyOrder } from "@/shared/content/companies";
 import { accreditations, policies } from "@/shared/content/policies";
 import { sectors } from "@/shared/content/sectors";
+import { servicePages } from "@/shared/content/service-pages";
 import { services } from "@/shared/content/services";
 import { domains, groupLegalEntity } from "@/shared/content/settings";
-import type { CompanyId, LegalEntity, Vacancy, VacancyRoute } from "@/shared/content/types";
+import type { CompanyId, LegalEntity, Service, Vacancy, VacancyRoute } from "@/shared/content/types";
 import { vacancies } from "@/shared/content/vacancies";
 
 export const showDrafts = () => process.env.SHOW_DRAFTS === "1" || process.env.SHOW_DRAFTS === "true";
@@ -31,6 +32,16 @@ export function getSectors() {
 
 export function getServices(company?: Exclude<CompanyId, "group">) {
   return company ? services.filter((s) => s.company === company || s.alsoBy?.includes(company)) : services;
+}
+
+/** Detail for a service's own page; undefined for services without one (ETABLIX lives on etablix.com). */
+export function getServicePage(slug: string) {
+  return Object.hasOwn(servicePages, slug) ? servicePages[slug] : undefined;
+}
+
+/** Where a service is described: its own page if it has one, otherwise its anchor on the company page. */
+export function servicePath(s: Pick<Service, "slug" | "company">) {
+  return s.company !== "etablix" && getServicePage(s.slug) ? `/services/${s.slug}` : `${companies[s.company].path}#${s.slug}`;
 }
 
 /** End of the closing day, UK time (vacancy hides after this instant). */

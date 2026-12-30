@@ -21,7 +21,7 @@ const out = path.join(root, "public", "downloads");
 
 const LEGAL =
   "JNN GLOBAL LTD, Company number 15405437 (trading as Etablix and JNseya Construction and Consultants). Registered in England and Wales. Registered office: 30 Fairford Road, Kingstanding, Birmingham B44 8DJ. ICO registration C2089949.";
-const EDITION = "Edition December 2026";
+const EDITION = "Edition January 2027";
 
 const COMPANIES = {
   consultancy: {
@@ -86,13 +86,13 @@ const COMPANIES = {
     mark: "N",
     dwg: "NGC-CS-K01",
     intro:
-      "Nseya Construction takes sites from pre-planning and grid connection to handover, in two markets: buildings, and power and digital. Our managers and supervisors lead every job.",
+      "With Nseya Consultancy leading appraisal, planning and the grid connection, Nseya Construction takes sites from enabling works to handover, in two markets: buildings, and power and digital. Our managers and supervisors lead every job.",
     services: [
-      ["Land and planning, from pre-planning", "With Nseya Consultancy, appraisal to permission and conditions."],
-      ["Grid connection works, end to end", "Route, substation civils and connection to energisation."],
       ["Site enabling and infrastructure", "Clearance, remediation, earthworks, roads, drainage, utilities."],
-      ["Buildings", "Extensions, housing, commercial, mixed-use and public estate."],
-      ["Substation, generation and data-centre civils", "Foundations, bunds, trenches, control buildings; data-centre power and cooling."],
+      ["Buildings", "Design and build housing, commercial, mixed-use and public estate."],
+      ["Renovations, extensions and lofts", "For homeowners: a written fixed-price quote and a named manager."],
+      ["Substation and generation civils", "Foundations, bunds, cable trenches, control-building shells, access roads."],
+      ["Data-centre civils and site packages", "Groundworks, ducting, substation bases and site services, as package contractor."],
       ["33kV and 132kV cable civils", "Trenching, ducting, joint bays and HDD crossings."],
       ["M&E, HVAC and building services", "Installation, testing and commissioning."],
       ["BIM-led delivery", "ISO 19650: federated models, clash review, 4D, digital handover."],
@@ -165,7 +165,7 @@ footer{position:absolute;left:16mm;right:16mm;bottom:9mm;background:#fff;border-
 <p class="label" style="margin-top:5mm">Capability statement</p>
 <h1>${esc(c.name)}</h1>
 <p class="intro">${esc(c.intro)}</p>
-<div class="meta"><span>Birmingham, West Midlands</span><span>Trading from 2027</span><span>${EDITION}</span></div>
+<div class="meta"><span>Birmingham, West Midlands</span><span>Trading from January 2027</span><span>${EDITION}</span></div>
 </header>
 <main>
 <h2><span class="label">What we do</span>Services</h2>
@@ -175,7 +175,7 @@ footer{position:absolute;left:16mm;right:16mm;bottom:9mm;background:#fff;border-
 <div><h2><span class="label">How</span>How we work</h2><ul>${c.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></div>
 </div>
 <div class="box">
-<p><b>Part of Nseya Group Construction:</b> Nseya Consultancy, ETABLIX and Nseya Construction. Trading from 2027; this statement describes the services we offer, not past company projects.</p>
+<p><b>Part of Nseya Group Construction:</b> Nseya Consultancy, ETABLIX and Nseya Construction. Trading from January 2027; this statement describes the services we offer, not past company projects.</p>
 <p>Contact us through the enquiry form at <b>${esc(site)}${esc(c.contactPath)}</b>. We reply within one working day.${c.extra ? ` Full ETABLIX details: <b>etablix.com</b>.` : ""}</p>
 </div>
 </main>

@@ -1,3 +1,4 @@
+import { tradingStatus } from "@/shared/launch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PowerReadiness } from "@/frontend/components/modules/PowerReadiness";
@@ -8,7 +9,7 @@ import { JsonLd } from "@/frontend/components/JsonLd";
 import { Commitments, Reasons } from "@/frontend/components/company/Promises";
 import { LandToHandover } from "@/frontend/components/modules/LandToHandover";
 import { PageHero } from "@/frontend/components/PageHero";
-import { getCompany, getServices } from "@/shared/cms";
+import { getCompany, getServices, servicePath } from "@/shared/cms";
 import { serviceSchema } from "@/shared/schema";
 import { group } from "@/shared/content/settings";
 import type { Service } from "@/shared/content/types";
@@ -61,8 +62,8 @@ function ServiceAnchors({ services, companyName }: { services: Service[]; compan
     <ul className="anchor-list">
       {services.map((s) => (
         <li key={s.slug} id={s.slug}>
-          {s.name}
-          <JsonLd data={serviceSchema(s.name, s.summary, companyName, `/construction#${s.slug}`)} />
+          <Link href={servicePath(s)}>{s.name}</Link>
+          <JsonLd data={serviceSchema(s.name, s.summary, companyName, servicePath(s))} />
         </li>
       ))}
     </ul>
@@ -86,7 +87,7 @@ export default function ConstructionPage() {
           <Link className="btn" href="/contact?company=construction&type=price#enquiry">Send us your drawings for a price</Link>
           <a className="btn btn--ghost" href="#what-we-build">See what we build</a>
         </div>
-        <p className="hero__meta"><span>Part of Nseya Group Construction</span><span>Birmingham</span><span>Trading from 2027</span></p>
+        <p className="hero__meta"><span>Part of Nseya Group Construction</span><span>Birmingham</span><span>{tradingStatus()}</span></p>
       </PageHero>
 
       {/* Two markets */}

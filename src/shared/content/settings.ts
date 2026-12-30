@@ -72,4 +72,10 @@ export const group = {
   tradingStart: "2027",
   etablixUrl: "https://etablix.com",
   legacyResidentialUrl: "https://www.jnseya.co.uk",
+  /**
+   * Public profiles the group controls, listed in search data (sameAs) and the
+   * footer. TO CONFIRM (Justin): add the LinkedIn company page and Google
+   * Business Profile links once they are live.
+   */
+  profiles: [] as string[],
 };

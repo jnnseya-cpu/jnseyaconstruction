@@ -10,7 +10,7 @@ import type { Company, Sector, Service } from "@/shared/content/types";
  * bar appears and filters without a page reload. Filters are mirrored in the
  * query string (?company=&sector=) so a filtered view can be shared.
  */
-export function ServicesFilter({ services, companies, sectors }: { services: Service[]; companies: Company[]; sectors: Sector[] }) {
+export function ServicesFilter({ services, companies, sectors, hrefs }: { services: Service[]; companies: Company[]; sectors: Sector[]; hrefs: Record<string, string> }) {
   const [mounted, setMounted] = useState(false);
   const [company, setCompany] = useState("");
   const [sector, setSector] = useState("");
@@ -77,7 +77,7 @@ export function ServicesFilter({ services, companies, sectors }: { services: Ser
                 <div className="card card--company" style={{ minHeight: 0, width: "100%" }}>
                   <span className="card__code">{[c, ...(s.alsoBy ?? []).map((id) => byId[id])].map((x) => x.name.toUpperCase()).join(" AND ")}</span>
                   <h3 style={{ fontSize: "1.25rem" }}>
-                    <Link href={`${c.path}#${s.slug}`} className="stretched" style={{ color: "inherit", textDecoration: "none" }}>{s.name}</Link>
+                    <Link href={hrefs[s.slug] ?? `${c.path}#${s.slug}`} className="stretched" style={{ color: "inherit", textDecoration: "none" }}>{s.name}</Link>
                   </h3>
                   <p>{s.summary}</p>
                   <p className="small" style={{ marginTop: 8 }}>

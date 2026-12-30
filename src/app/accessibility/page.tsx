@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Accessibility() {
   return (
-    <LegalPage title="Accessibility statement" path="/accessibility" updated="2026-11-25" lede="We want everyone to be able to use this website, whatever device or assistive technology they use.">
+    <LegalPage title="Accessibility statement" path="/accessibility" updated="2026-12-30" lede="We want everyone to be able to use this website, whatever device or assistive technology they use.">
       <h2>The standard we aim for</h2>
       <p>
         We aim to meet the Web Content Accessibility Guidelines (WCAG) version 2.2 at level AA. You should be able to:
@@ -27,7 +27,11 @@ export default function Accessibility() {
       <h2>How we test</h2>
       <p>
         We test every page with automated checks (axe) and by hand with a keyboard and screen reader before it goes live.
-        This statement will be updated with the results of the full check before launch on 4 January 2027.
+        The automated checks run again on every page before each update of the site.
+      </p>
+      <p>
+        Latest full run, 30 December 2026: no serious or critical issues found on any page by the automated checks, and every page
+        reads at 320 pixels wide (large zoom) without scrolling sideways.
       </p>
 
       <h2>Known issues</h2>

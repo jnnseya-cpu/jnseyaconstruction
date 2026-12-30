@@ -1,6 +1,6 @@
-import { contact, group, groupLegalEntity, office } from "@/shared/content/settings";
+import { contact, group, groupLegalEntity, leadership, office } from "@/shared/content/settings";
 import type { Faq, Vacancy } from "@/shared/content/types";
-import { closingInstant, siteUrl } from "./cms";
+import { closingInstant, getCompanies, siteUrl } from "./cms";
 
 const address = {
   "@type": "PostalAddress",
@@ -23,18 +23,38 @@ export function organizationSchema() {
       logo: `${url}/brand/nseya-group-logo.png`,
       identifier: { "@type": "PropertyValue", propertyID: "Companies House company number", value: groupLegalEntity.companyNumber },
       address,
-      sameAs: [group.etablixUrl],
+      description: "Construction group in Birmingham: Nseya Consultancy, ETABLIX site services and Nseya Construction, for buildings, power and data centres.",
+      slogan: group.promise,
+      sameAs: [group.etablixUrl, ...group.profiles],
+      areaServed: { "@type": "Country", name: "United Kingdom" },
+      founder: { "@type": "Person", name: leadership.name, jobTitle: leadership.role, honorificSuffix: leadership.postNominals },
+      subOrganization: getCompanies().map((c) => ({ "@type": "Organization", name: c.name, url: c.externalSite?.url ?? `${url}${c.path}` })),
       ...(contact.email ? { email: contact.email } : {}),
       ...(contact.phone ? { telephone: contact.phone } : {}),
+      ...(contact.email || contact.phone
+        ? { contactPoint: { "@type": "ContactPoint", contactType: "customer service", areaServed: "GB", availableLanguage: "en-GB", ...(contact.email ? { email: contact.email } : {}), ...(contact.phone ? { telephone: contact.phone } : {}) } }
+        : {}),
     },
     {
       "@context": "https://schema.org",
-      "@type": "LocalBusiness",
+      "@type": "WebSite",
+      "@id": `${url}/#website`,
+      name: group.name,
+      url,
+      inLanguage: "en-GB",
+      publisher: { "@id": `${url}/#organization` },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "GeneralContractor",
       "@id": `${url}/#birmingham-office`,
       name: `${group.name}, Birmingham`,
       parentOrganization: { "@id": `${url}/#organization` },
       address,
       url,
+      image: `${url}/brand/nseya-group-logo.png`,
+      areaServed: [{ "@type": "AdministrativeArea", name: "West Midlands" }, { "@type": "Country", name: "United Kingdom" }],
+      ...(contact.email ? { email: contact.email } : {}),
       ...(contact.phone ? { telephone: contact.phone } : {}),
     },
   ];

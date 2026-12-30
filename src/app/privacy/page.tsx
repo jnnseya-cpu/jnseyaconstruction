@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function Privacy() {
   const e = getLegalEntity();
   return (
-    <LegalPage title="Privacy notice" path="/privacy" updated="2026-11-25" lede="One notice for everyone who uses this website: clients, suppliers, job applicants and newsletter readers.">
+    <LegalPage title="Privacy notice" path="/privacy" updated="2026-12-30" lede="One notice for everyone who uses this website: clients, suppliers, job applicants and newsletter readers.">
       <h2 id="who-we-are">Who we are</h2>
       <p>
         The data controller is {e.legalName} (company number {e.companyNumber}), {e.placeOfRegistration.toLowerCase()}, trading as {e.tradingAs}.
@@ -92,6 +92,7 @@ export default function Privacy() {
             <tr><td>Successful applicants</td><td>Moved to the employee file, kept under our HR retention schedule</td></tr>
             <tr><td>Talent pool</td><td>12 months, then deleted unless you renew</td></tr>
             <tr><td>Supplier records</td><td>While the supplier is active, plus 6 years</td></tr>
+            <tr><td>Daily copies of the supplier list sent to CONSTRUX</td><td>30 days, then deleted automatically</td></tr>
             <tr><td>Newsletter</td><td>Until you unsubscribe. Unconfirmed sign-ups are deleted after 30 days</td></tr>
           </tbody>
         </table>

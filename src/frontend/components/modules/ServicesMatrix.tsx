@@ -2,9 +2,9 @@ import type { Company, Sector, Service } from "@/shared/content/types";
 
 /**
  * Services and sectors matrix (section 7a, P1): every service against every
- * sector; each marked cell opens the service on its company page.
+ * sector; each marked cell opens the service's own page (or its company page).
  */
-export function ServicesMatrix({ services, companies, sectors }: { services: Service[]; companies: Company[]; sectors: Sector[] }) {
+export function ServicesMatrix({ services, companies, sectors, hrefs }: { services: Service[]; companies: Company[]; sectors: Sector[]; hrefs: Record<string, string> }) {
   const byId = Object.fromEntries(companies.map((c) => [c.id, c]));
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="matrix-caption" style={{ position: "relative" }}>
@@ -30,7 +30,7 @@ export function ServicesMatrix({ services, companies, sectors }: { services: Ser
                 {sectors.map((sec) =>
                   svc.sectors.includes(sec.id) ? (
                     <td key={sec.id}>
-                      <a href={`${c.path}#${svc.slug}`} aria-label={`${svc.name} for ${sec.name}`}>
+                      <a href={hrefs[svc.slug] ?? `${c.path}#${svc.slug}`} aria-label={`${svc.name} for ${sec.name}`}>
                         <span className="dot" aria-hidden="true" />
                       </a>
                     </td>

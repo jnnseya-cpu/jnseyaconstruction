@@ -1,3 +1,4 @@
+import { caseStudyNote } from "@/shared/launch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "@/frontend/components/home/about.module.css";
@@ -51,8 +52,7 @@ export default function AboutPage() {
             </p>
             <p className="small">
               <em>
-                The projects above are Justin&apos;s personal experience. {group.name} starts trading in January {group.tradingStart} and
-                will publish its own case studies as each job completes.
+                The projects above are Justin&apos;s personal experience. {caseStudyNote(group.name)}
               </em>
             </p>
           </div>

@@ -101,7 +101,7 @@ export function CapabilityCard({ company }: { company: Company }) {
       <span className="doc-card__icon" aria-hidden="true">PDF</span>
       <div>
         <h3>{company.name} capability statement</h3>
-        <p className="meta" style={{ margin: 0 }}>1 page · Edition December 2026</p>
+        <p className="meta" style={{ margin: 0 }}>1 page · Edition January 2027</p>
       </div>
       <a className="btn btn--ghost" href={href} download>
         Download<span className="visually-hidden"> {company.name} capability statement (PDF)</span>

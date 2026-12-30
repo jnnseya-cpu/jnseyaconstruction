@@ -1,3 +1,4 @@
+import { tradingStatus } from "@/shared/launch";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NseyaValuesStrip } from "@/frontend/components/modules/NseyaValues";
@@ -48,7 +49,7 @@ export default function HomePage() {
               <Link className="btn btn--ghost" href="#how-we-deliver">See how we deliver</Link>
             </div>
             <p className="hero__meta">
-              <span>Trading from January {group.tradingStart}</span>
+              <span>{tradingStatus()}</span>
               <span>{entity.legalName} · {entity.companyNumber}</span>
             </p>
           </div>
