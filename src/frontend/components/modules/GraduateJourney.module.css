@@ -3,7 +3,7 @@
 .bar li { margin: 0; }
 .bar a { display: grid; gap: 4px; padding: 14px 14px 12px; border-top: 6px solid var(--accent); background: var(--white); border-left: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; height: 100%; }
 .bar a:hover { background: var(--accent-tint); }
-.barMonths { font: 500 0.7rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.barMonths { font: 500 var(--fs-tiny) var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
 .barName { font-weight: 600; }
 @media (max-width: 560px) { .bar { grid-template-columns: 1fr; } }
 

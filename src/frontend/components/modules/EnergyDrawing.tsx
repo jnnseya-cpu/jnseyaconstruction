@@ -72,10 +72,10 @@ export function EnergyDrawing() {
           <circle data-draw cx="497" cy="314" r="9" />
         </g>
         <g className={styles.note}>
-          <text x="556" y="282">MARKER TAPE</text>
-          <text x="556" y="300">BACKFILL</text>
-          <text x="556" y="318">DUCTS IN SAND</text>
-          <text x="556" y="250">REINSTATEMENT</text>
+          <text className={styles.side} x="556" y="282">MARKER TAPE</text>
+          <text className={styles.side} x="556" y="300">BACKFILL</text>
+          <text className={styles.side} x="556" y="318">DUCTS IN SAND</text>
+          <text className={styles.side} x="556" y="250">REINSTATEMENT</text>
           <text x="70" y="112" textAnchor="middle">①</text>
           <text x="280" y="112" textAnchor="middle">②</text>
         </g>

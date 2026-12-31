@@ -7,7 +7,7 @@
 .note text { fill: rgba(255, 255, 255, 0.72) !important; stroke: none; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; }
 .titleBlock {
   display: grid; grid-template-columns: auto 1fr auto; gap: 0; margin-top: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.3); font-family: var(--font-mono); font-size: 0.6875rem;
+  border: 1px solid rgba(255, 255, 255, 0.3); font-family: var(--font-mono); font-size: var(--fs-tiny);
   text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.78);
 }
 .titleBlock span { padding: 6px 10px; }
@@ -15,4 +15,11 @@
 @media (max-width: 480px) {
   .titleBlock { grid-template-columns: 1fr 1fr; }
   .titleBlock span:nth-child(2) { display: none; }
+}
+@media (max-width: 699px) {
+  .note text { font-size: 15px; letter-spacing: 0.02em; }
+}
+@media (max-width: 699px) {
+  /* Energy trench labels sit at the drawing's right edge: only as large as still fits. */
+  .note text.side { font-size: 10.5px; letter-spacing: 0; }
 }

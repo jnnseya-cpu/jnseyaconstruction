@@ -6,7 +6,7 @@
 .track > li + li .bar { left: 12px; }
 .track h3 { font-size: 1.0625rem; margin: 0 0 6px; }
 .track p { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 10px; }
-.lead { font: 500 0.6875rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-text); display: block; margin-bottom: 6px; }
+.lead { font: 500 var(--fs-tiny) var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-text); display: block; margin-bottom: 6px; }
 .track a { font-size: var(--fs-small); }
 @media (max-width: 1100px) {
   .track { grid-template-columns: 1fr; }

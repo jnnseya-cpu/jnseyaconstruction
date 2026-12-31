@@ -4,7 +4,7 @@
 .diagram { border: 1px solid var(--line); padding: 24px; background-color: var(--white);
   background-image: linear-gradient(to right, rgba(14,42,59,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(14,42,59,0.05) 1px, transparent 1px);
   background-size: 24px 24px; }
-.code { display: block; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.code { display: block; font-family: var(--font-mono); font-size: var(--fs-tiny); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
 .parent { border: 1.5px solid var(--navy); background: var(--navy); color: var(--white); padding: 14px 16px; display: grid; gap: 2px; }
 .parent .code { color: rgba(255,255,255,0.75); }
 .entity { font-size: 0.8125rem; color: rgba(255,255,255,0.82); }
@@ -21,7 +21,7 @@
 .node:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(14,42,59,0.12); }
 .node[aria-selected="true"] { background: var(--accent-tint); border-color: var(--accent); border-top-width: 5px; }
 .node strong { font-weight: 600; overflow-wrap: anywhere; }
-.count { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ink-2); }
+.count { font-family: var(--font-mono); font-size: var(--fs-tiny); color: var(--ink-2); }
 .shared { margin-top: 20px; border: 1.5px dashed var(--slate); padding: 14px 16px; background: var(--white); }
 .shared ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .shared li { margin: 0; font-size: 0.8125rem; padding: 3px 8px; border: 1px solid var(--line); background: var(--concrete-2); }

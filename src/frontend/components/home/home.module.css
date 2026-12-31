@@ -28,7 +28,7 @@
 .clients p { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 10px; }
 .clientCode { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-2); letter-spacing: 0.06em; }
 .dots { display: flex; gap: 6px; flex-wrap: wrap; }
-.dots span { font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 6px; border-left: 3px solid var(--accent); background: var(--white); }
+.dots span { font-family: var(--font-mono); font-size: var(--fs-tiny); text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 6px; border-left: 3px solid var(--accent); background: var(--white); }
 
 /* Facts */
 .facts { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
@@ -48,7 +48,7 @@
 
 /* Start statement */
 .statement { border: 1px solid var(--line); padding: clamp(24px, 4vw, 40px); background: var(--white); position: relative; }
-.statement::before { content: "NOTE 01"; position: absolute; top: -10px; left: 20px; background: var(--white); padding: 0 8px; font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; color: var(--ink-2); }
+.statement::before { content: "NOTE 01"; position: absolute; top: -10px; left: 20px; background: var(--white); padding: 0 8px; font-family: var(--font-mono); font-size: var(--fs-tiny); letter-spacing: 0.08em; color: var(--ink-2); }
 /* Works around .start-8 losing its span in globals.css */
 @media (min-width: 900px) { .rightCol { grid-column: 8 / span 5 !important; } }
 

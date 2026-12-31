@@ -30,6 +30,7 @@ export function CompanyDrawing({ kind }: { kind: Kind }) {
       <svg
         viewBox="0 0 480 320"
         className="draw draw-in hero__drawing"
+        data-kind={kind}
         role="img"
         aria-labelledby={`${id}-t ${id}-d`}
         fill="none"
@@ -44,12 +45,14 @@ export function CompanyDrawing({ kind }: { kind: Kind }) {
         {kind === "etablix" && <Etablix />}
         {kind === "construction" && <Construction />}
         {/* title block */}
-        <g fontFamily="var(--font-mono)" fontSize="9" fill="currentColor" stroke="none">
+        <g fontFamily="var(--font-mono)" fontSize="9" fill="currentColor" stroke="none" className="dwg-title">
           <text x="306" y="296">{m.dwg}</text>
           <text x="306" y="309">ILLUSTRATIVE · NOT TO SCALE</text>
         </g>
-        <path d="M298 284h181M298 284v35" data-draw opacity="0.6" />
+        <path d="M298 284h181M298 284v35" data-draw opacity="0.6" className="dwg-title" />
       </svg>
+      {/* On phones the title block moves out of the drawing so "Illustrative" stays readable (globals.css). */}
+      <figcaption className="dwg-caption">{m.dwg} · Illustrative · not to scale</figcaption>
     </figure>
   );
 }

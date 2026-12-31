@@ -20,7 +20,7 @@
 .starter li { margin: 0; padding: 22px 20px 22px 0; border-bottom: 1px solid var(--line); }
 .starter strong { display: block; font-size: 1.0625rem; margin-bottom: 4px; }
 .starter span { color: var(--ink-2); font-size: var(--fs-small); }
-.starterCode { font: 500 0.72rem var(--font-mono); color: var(--accent-text); display: block; margin-bottom: 8px; letter-spacing: 0.06em; }
+.starterCode { font: 500 var(--fs-tiny) var(--font-mono); color: var(--accent-text); display: block; margin-bottom: 8px; letter-spacing: 0.06em; }
 
 .photoSlot { border: 2px dashed var(--amber); background: #fdf1da; padding: 24px; font: 500 0.8rem var(--font-mono); color: var(--amber-text); min-height: 200px; display: grid; place-items: center; text-align: center; }
 
@@ -29,7 +29,7 @@
 .factsheet { border: 1px solid var(--line); border-top: 4px solid var(--accent); padding: 24px; background: var(--white); align-self: start; display: grid; gap: 18px; }
 @media (min-width: 960px) { .factsheet { position: sticky; top: calc(var(--header-h) + 24px); } }
 .factsheet dl { margin: 0; display: grid; gap: 12px; }
-.factsheet dt { font: 500 0.72rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+.factsheet dt { font: 500 var(--fs-tiny) var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
 .factsheet dd { margin: 0; font-weight: 500; }
 
 .twoCol { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
