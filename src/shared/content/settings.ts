@@ -62,6 +62,8 @@ export const leadership = {
   cv: [
     "Chartered construction manager with 14+ years on major infrastructure: data centres, energy and grid, offshore wind, rail and metro.",
     "MSc BIM Management. BSc Construction Management. CSCS Professionally Qualified Person.",
+    // Justin, 31 Dec 2026. Personal authorisation and card, not the company's. Add card and authorisation expiry dates once copies are in.
+    "National Grid Competent Person. EUSR SHEA Power passport holder.",
   ] as string[],
   /**
    * Justin's own training, shown only with a certificate seen and an expiry

@@ -133,8 +133,9 @@ export const energyDifferent = [
   },
   {
     // A training commitment, not a held authorisation (spec 5e: authorisations shown only once held).
+    // The founder line is Justin's own authorisation and card (Justin, 31 Dec 2026), not the company's.
     title: "Authorised for live sites.",
-    text: "Every power-site starter is trained to SHEA Power, and substation teams progress to National Grid NSI 30.",
+    text: "Our founder, Justin Nseya, is a National Grid Competent Person and holds an EUSR SHEA Power passport. Every power-site starter is trained to SHEA Power, and substation teams progress to National Grid NSI 30.",
   },
   {
     title: "Lower carbon by design.",
