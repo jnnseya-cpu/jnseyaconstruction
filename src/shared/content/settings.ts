@@ -63,6 +63,20 @@ export const leadership = {
     "Chartered construction manager with 14+ years on major infrastructure: data centres, energy and grid, offshore wind, rail and metro.",
     "MSc BIM Management. BSc Construction Management. CSCS Professionally Qualified Person.",
   ] as string[],
+  /**
+   * Justin's own training, shown only with a certificate seen and an expiry
+   * date (honesty rules). Certificates checked 31 Dec 2026: CITB Site Safety
+   * Plus, all completed 30 Dec 2026. The CITB ID and the certificate files are
+   * personal data and are not published. Expired lines hide automatically.
+   * The DRHS line is the eLearning that comes before the classroom course:
+   * change it to the full course once that certificate is in.
+   */
+  training: [
+    { name: "Fire safety in buildings", issuer: "CITB Site Safety Plus", completed: "2026-12-30", expires: "2031-12-31" },
+    { name: "Fire safety awareness in construction and the built environment", issuer: "CITB Site Safety Plus", completed: "2026-12-30", expires: "2031-12-31" },
+    { name: "Temporary works general awareness", issuer: "CITB Site Safety Plus", completed: "2026-12-30", expires: "2031-12-31" },
+    { name: "Director's Role for Health and Safety, eLearning (before the classroom course)", issuer: "CITB Site Safety Plus", completed: "2026-12-30", expires: "2027-12-30" },
+  ] as { name: string; issuer: string; completed: string; expires: string }[],
 };
 
 export const group = {

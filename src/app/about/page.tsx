@@ -9,6 +9,7 @@ import { NseyaValueCards } from "@/frontend/components/modules/NseyaValues";
 import { PageHero } from "@/frontend/components/PageHero";
 import { group, leadership } from "@/shared/content/settings";
 import { getCompanies, getLegalEntity } from "@/shared/cms";
+import { formatDate } from "@/shared/format";
 
 /* Copy: Phase 1 copy deck, revision 1 (25 Nov 2026), About the group. */
 
@@ -22,6 +23,8 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   const entity = getLegalEntity();
   const companies = getCompanies();
+  const today = new Date().toISOString().slice(0, 10);
+  const training = leadership.training.filter((t) => t.expires >= today);
 
   return (
     <div data-company="group">
@@ -46,6 +49,19 @@ export default function AboutPage() {
             {leadership.cv.map((line) => (
               <p key={line} className="lede">{line}</p>
             ))}
+            {training.length > 0 && (
+              <>
+                <h3 className={styles.trainingTitle}>Recent training</h3>
+                <ul className={styles.training}>
+                  {training.map((t) => (
+                    <li key={t.name}>
+                      {t.name}
+                      <span className="mono">{t.issuer} · completed {formatDate(t.completed)} · valid to {formatDate(t.expires)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             <p>
               Justin has written single-contractor procurement packages for site management and workforce villages on major grid
               projects. He knows what clients ask contractors for, because he has written the questions.

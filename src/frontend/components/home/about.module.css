@@ -4,3 +4,7 @@
 .cv li { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line-dark); }
 @media (min-width: 900px) { .rightCol { grid-column: 8 / span 5 !important; } }
 
+.trainingTitle { font-size: 1rem; margin: 24px 0 8px; color: var(--white); }
+.training { list-style: none; padding: 0; margin: 0 0 24px; border-top: 1px solid var(--line-dark); }
+.training li { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line-dark); display: flex; flex-direction: column; gap: 2px; }
+.training .mono, .training :global(.mono) { font-size: 0.8125rem; color: var(--concrete); }
