@@ -25,6 +25,7 @@ export default function AboutPage() {
   const companies = getCompanies();
   const today = new Date().toISOString().slice(0, 10);
   const training = leadership.training.filter((t) => t.expires >= today);
+  const authorisations = leadership.authorisations.filter((a) => a.expires >= today);
 
   return (
     <div data-company="group">
@@ -49,6 +50,19 @@ export default function AboutPage() {
             {leadership.cv.map((line) => (
               <p key={line} className="lede">{line}</p>
             ))}
+            {authorisations.length > 0 && (
+              <>
+                <h3 className={styles.trainingTitle}>Authorisations</h3>
+                <ul className={styles.training}>
+                  {authorisations.map((a) => (
+                    <li key={a.id}>
+                      {a.name}
+                      <span className="mono">Valid to {a.validTo}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             {training.length > 0 && (
               <>
                 <h3 className={styles.trainingTitle}>Recent training</h3>

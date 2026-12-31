@@ -5,6 +5,8 @@
  * authorisations shown only once held (see TO CONFIRM notes).
  */
 
+import { founderHolds } from "./settings";
+
 export type EnergyGroupId = "generation" | "transmission" | "engineering";
 export type EnergyIconId = "power" | "substation" | "cable" | "ohl" | "converter" | "decommissioning" | "solar" | "wind" | "bess";
 
@@ -63,8 +65,11 @@ export const energyServices: EnergyService[] = [
     icon: "substation",
     name: "Substations",
     group: "transmission",
-    text: "Civils, foundations, ducts, buildings and M&E, supervised by teams trained for live sites.",
-    // TO CONFIRM (Justin): add "with NSI 30-authorised supervision" once the authorisation is held (spec 5e table).
+    // "With NSI 30-authorised supervision": added at Justin's written instruction, 31 Dec 2026 (Justin is a
+    // National Grid Competent Person). Drops out by itself when that authorisation expires.
+    get text() {
+      return `Civils, foundations, ducts, buildings and M&E, supervised by teams trained for live sites${founderHolds("ng-competent-person") ? ", with NSI 30-authorised supervision" : ""}.`;
+    },
     delivers: "Civils, foundations, ducts, drainage, buildings, M&E and site services",
     lead: "Nseya Construction",
     how: "Our own managers and supervisors; specialist subcontractors",
@@ -135,7 +140,11 @@ export const energyDifferent = [
     // A training commitment, not a held authorisation (spec 5e: authorisations shown only once held).
     // The founder line is Justin's own authorisation and card (Justin, 31 Dec 2026), not the company's.
     title: "Authorised for live sites.",
-    text: "Our founder, Justin Nseya, is a National Grid Competent Person and holds an EUSR SHEA Power passport. Every power-site starter is trained to SHEA Power, and substation teams progress to National Grid NSI 30.",
+    get text() {
+      const held = [founderHolds("ng-competent-person") && "is a National Grid Competent Person", founderHolds("shea-power") && "holds an EUSR SHEA Power passport"].filter(Boolean);
+      const founder = held.length ? `Our founder, Justin Nseya, ${held.join(" and ")}. ` : "";
+      return `${founder}Every power-site starter is trained to SHEA Power, and substation teams progress to National Grid NSI 30.`;
+    },
   },
   {
     title: "Lower carbon by design.",

@@ -62,8 +62,6 @@ export const leadership = {
   cv: [
     "Chartered construction manager with 14+ years on major infrastructure: data centres, energy and grid, offshore wind, rail and metro.",
     "MSc BIM Management. BSc Construction Management. CSCS Professionally Qualified Person.",
-    // Justin, 31 Dec 2026. Personal authorisation and card, not the company's. Add card and authorisation expiry dates once copies are in.
-    "National Grid Competent Person. EUSR SHEA Power passport holder.",
   ] as string[],
   /**
    * Justin's own training, shown only with a certificate seen and an expiry
@@ -79,7 +77,22 @@ export const leadership = {
     { name: "Temporary works general awareness", issuer: "CITB Site Safety Plus", completed: "2026-12-30", expires: "2031-12-31" },
     { name: "Director's Role for Health and Safety, eLearning (before the classroom course)", issuer: "CITB Site Safety Plus", completed: "2026-12-30", expires: "2027-12-30" },
   ] as { name: string; issuer: string; completed: string; expires: string }[],
+  /**
+   * Justin's personal authorisation and card, not the company's. Expiry month
+   * from Justin, 31 Dec 2026 (both December 2029); shown to the end of that
+   * month, then hidden automatically, with every line that depends on them.
+   */
+  authorisations: [
+    { id: "ng-competent-person", name: "National Grid Competent Person", expires: "2029-12-31", validTo: "December 2029" },
+    { id: "shea-power", name: "EUSR SHEA Power passport", expires: "2029-12-31", validTo: "December 2029" },
+  ],
 };
+
+/** True while Justin's named authorisation or card is in date (UK date). */
+export function founderHolds(id: "ng-competent-person" | "shea-power", now: Date = new Date()) {
+  const a = leadership.authorisations.find((x) => x.id === id);
+  return !!a && now.toISOString().slice(0, 10) <= a.expires;
+}
 
 export const group = {
   name: "Nseya Group Construction",

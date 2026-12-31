@@ -44,3 +44,11 @@ describe("service pages", () => {
     expect(text).not.toMatch(/£\s?\d/);
   });
 });
+
+describe("founder authorisations", () => {
+  it("show to the end of December 2029, then drop out with the lines that depend on them", async () => {
+    const { founderHolds } = await import("@/shared/content/settings");
+    expect(founderHolds("ng-competent-person", new Date("2029-12-31T12:00:00Z"))).toBe(true);
+    expect(founderHolds("shea-power", new Date("2030-01-01T00:00:01Z"))).toBe(false);
+  });
+});
